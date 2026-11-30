@@ -1,5 +1,14 @@
 # Changelog
 
+## [1.58.0](https://github.com/StanleyBack-dev/backend-royal-copeiras/compare/v1.57.0...v1.58.0) (2026-11-30)
+
+
+### Features
+
+* **mails:** never e-mail real people outside the deployed API ([fb7ec16](https://github.com/StanleyBack-dev/backend-royal-copeiras/commit/fb7ec16f80282a6424fc778b73b84eb5682c5284))
+* **operations:** deploy only from GitHub Actions and prove it ([8a1a563](https://github.com/StanleyBack-dev/backend-royal-copeiras/commit/8a1a5631df2cbd5220b61959263f039a389416b4))
+* **operations:** deploy only from GitHub Actions and prove it ([a5759fb](https://github.com/StanleyBack-dev/backend-royal-copeiras/commit/a5759fb265265fcdd23a3b14209a3139506f3f9e))
+
 ## [1.57.0](https://github.com/StanleyBack-dev/backend-royal-copeiras/compare/v1.56.1...v1.57.0) (2026-11-30)
 
 ### Features
