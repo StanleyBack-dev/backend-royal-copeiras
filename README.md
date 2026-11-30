@@ -231,6 +231,10 @@ O catálogo já está separado por domínio, por exemplo:
 
 O restante da aplicação continua importando apenas a agregação em `src/common/exceptions/app-errors.catalog.ts`.
 
+## Operations
+
+Entrega, segredos, proteção de branch, rotinas, alertas, backup e o que fazer quando algo falha: [`docs/OPERATIONS.md`](docs/OPERATIONS.md).
+
 ## Release Flow
 
 As versões seguem SemVer e saem das mensagens de commit (Conventional Commits): `fix` sobe o patch, `feat` sobe o minor e `!` ou `BREAKING CHANGE` sobe o major.

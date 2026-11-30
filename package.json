@@ -25,6 +25,7 @@
     "migration:revert:beta": "cross-env NODE_ENV=beta ts-node -r tsconfig-paths/register ./node_modules/typeorm/cli.js migration:revert -d src/database/datasource.ts",
     "lint": "eslint \"{src,test,scripts}/**/*.ts\" serverless.ts --fix",
     "lint:check": "eslint \"{src,test,scripts}/**/*.ts\" serverless.ts --max-warnings 0",
+    "ruleset:check": "node scripts/check-ruleset.mjs",
     "typecheck": "tsc --noEmit",
     "test": "jest",
     "test:watch": "jest --watch",
