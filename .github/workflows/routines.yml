@@ -1,0 +1,59 @@
+name: Routines
+
+# Scheduled calls to the API's internal routes, authenticated with CRON_SECRET.
+# Until the secrets API_URL and CRON_SECRET exist, every run is skipped.
+#   - signatures: cancels envelopes, repeats webhook events that failed and asks
+#     Assinafy about the ones it never told us;
+#   - cleanup: deletes data past its retention.
+# The logs are public: the routes only answer counts.
+on:
+  schedule:
+    # GitHub may start scheduled runs late, even by hours (less often away from
+    # the start of the hour). Nothing here depends on the exact time.
+    - cron: "7-59/15 * * * *"
+    - cron: "37 6 * * *" # 03:37 in Brasilia time
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: routines
+  cancel-in-progress: false
+
+jobs:
+  run:
+    name: internal routes
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      API_URL: ${{ secrets.API_URL }}
+      CRON_SECRET: ${{ secrets.CRON_SECRET }}
+    steps:
+      - name: Skip until the secrets exist
+        id: ready
+        run: |
+          if [ -z "$API_URL" ] || [ -z "$CRON_SECRET" ]; then
+            echo "API_URL/CRON_SECRET not set: skipping."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      # Fails (and GitHub e-mails about it) when the API fails or when some item
+      # ran out of attempts and needs a person.
+      - name: Reconcile the signatures
+        if: steps.ready.outputs.ready == 'true'
+        run: |
+          report=$(curl --fail --silent --show-error --max-time 300 \
+            -X POST -H "Authorization: Bearer $CRON_SECRET" \
+            "$API_URL/internal/maintenance/signatures")
+          echo "$report"
+          echo "$report" | jq -e '[.[].gaveUp] | add == 0' > /dev/null
+
+      - name: Clean up old data
+        if: always() && steps.ready.outputs.ready == 'true' && (github.event.schedule == '37 6 * * *' || github.event_name == 'workflow_dispatch')
+        run: |
+          curl --fail --silent --show-error --max-time 120 \
+            -X POST -H "Authorization: Bearer $CRON_SECRET" \
+            "$API_URL/internal/maintenance/cleanup"

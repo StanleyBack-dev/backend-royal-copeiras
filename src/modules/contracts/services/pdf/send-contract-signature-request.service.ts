@@ -8,7 +8,7 @@ import { AuthPermission } from "../../../auth/enums/auth-permission.enum";
 import { AuthorizationService } from "../../../auth/services/authorization.service";
 import { LeadsEntity } from "../../../leads/entities/leads.entity";
 import { buildRequestFingerprint } from "../../../idempotency/utils/build-request-fingerprint.util";
-import { CancelSignatureRequestService } from "../../../signature/services/cancel-signature-request.service";
+import { CancelEnvelopesService } from "../../../signature/services/cancel-envelopes.service";
 import { CreateSignatureRequestService } from "../../../signature/services/create-signature-request.service";
 import { SignatureRequestResponseDto } from "../../../signature/dtos/signature-request-response.dto";
 import { ContractsEntity } from "../../entities/contracts.entity";
@@ -36,7 +36,7 @@ export class SendContractSignatureRequestService {
     private readonly authorizationService: AuthorizationService,
     private readonly configService: ConfigService,
     private readonly createSignatureRequestService: CreateSignatureRequestService,
-    private readonly cancelSignatureRequestService: CancelSignatureRequestService,
+    private readonly cancelEnvelopesService: CancelEnvelopesService,
     private readonly generateContractProposalPdfDocumentService: GenerateContractProposalPdfDocumentService,
   ) {}
 
@@ -167,9 +167,11 @@ export class SendContractSignatureRequestService {
     }
 
     // The client must not be able to sign a contract that no longer stands.
-    await this.cancelSignatureRequestService.execute(
-      signatureRequest.requestId,
+    const unwanted = await this.contractsRepository.manager.transaction(
+      (manager) =>
+        this.cancelEnvelopesService.scheduleForContract(manager, idContracts),
     );
+    await this.cancelEnvelopesService.attemptAll(unwanted);
     throw AppException.from(
       APP_ERRORS.contracts.invalidStatusTransition,
       undefined,

@@ -37,6 +37,8 @@ describe("CreateSignatureRequestService", () => {
     find = jest.fn().mockResolvedValue([]);
     store = {
       claim: jest.fn().mockResolvedValue(claimed),
+      claimAbandoned: jest.fn(),
+      assertOwned: jest.fn(),
       saveSigners: jest.fn((request, signerIds) =>
         Promise.resolve({ ...request, signerIds }),
       ),

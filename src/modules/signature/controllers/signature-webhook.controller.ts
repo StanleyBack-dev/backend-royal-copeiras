@@ -13,7 +13,7 @@ import { ConfigService } from "@nestjs/config";
 import { Public } from "../../../common/decorators/public.decorator";
 import { AssinafyWebhookGuard } from "../guards/assinafy-webhook.guard";
 import { ReceiveSignatureWebhookService } from "../services/receive-signature-webhook.service";
-import { isSameSecret } from "../utils/verify-webhook-signature.util";
+import { safeCompare } from "../../../common/security/safe-compare";
 
 @Controller()
 export class SignatureWebhookController {
@@ -27,7 +27,7 @@ export class SignatureWebhookController {
   @HttpCode(200)
   verifyWebhook(@Query("token") token?: string) {
     const expected = this.config.get<string>("ASSINAFY_WEBHOOK_SECRET");
-    if (expected && !isSameSecret(token, expected)) {
+    if (expected && !safeCompare(token, expected)) {
       throw new UnauthorizedException();
     }
     return { ok: true };

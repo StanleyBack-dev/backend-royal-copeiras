@@ -1,8 +1,12 @@
+import { AppException } from "../../../common/exceptions/app-exception";
+import { APP_ERRORS } from "../../../common/exceptions/app-errors.catalog";
 import type {
   ISignatureProvider,
   ProviderAssignment,
   ProviderDocument,
 } from "../contracts/signature-provider.contract";
+import { SignatureWebhookEvent } from "../interfaces/signature-webhook.interface";
+import { parseSignatureWebhook } from "../utils/parse-signature-webhook.util";
 import { SignatureStatus } from "../enums/signature-status.enum";
 
 /**
@@ -49,11 +53,17 @@ export class FakeSignatureProvider implements ISignatureProvider {
         throw new Error("400");
       }
       this.emails += 1;
+      const signers = signerIds.map((id) => ({
+        id,
+        name: "Signer",
+        email: id.slice(3),
+      }));
       const signingUrls = signerIds.map((signerId) => ({
         signerId,
         url: `http://sign/${signerId.slice(3)}`,
       }));
       document.assignment = {
+        signers,
         signingUrls: this.reverseUrls ? signingUrls.reverse() : signingUrls,
       };
       return document.assignment;
@@ -68,8 +78,28 @@ export class FakeSignatureProvider implements ISignatureProvider {
     });
   }
 
+  readonly signedDocuments = new Set<string>();
+  readonly cancelled: string[] = [];
+  /** What the provider would answer about a document; unknown by default. */
+  readonly states = new Map<string, unknown>();
+  lookups: string[] = [];
+
+  findDocumentState(documentId: string): Promise<SignatureWebhookEvent | null> {
+    return this.step("state", () => {
+      this.lookups.push(documentId);
+      const object = this.states.get(documentId);
+      return object
+        ? parseSignatureWebhook({ event: "reconciliation", object })
+        : null;
+    });
+  }
+
   cancelRequest(requestId: string): Promise<void> {
     return this.step("cancel", () => {
+      if (this.signedDocuments.has(requestId)) {
+        throw AppException.from(APP_ERRORS.signatures.alreadySigned, undefined);
+      }
+      this.cancelled.push(requestId);
       this.documents.delete(requestId);
     });
   }

@@ -135,6 +135,10 @@ export class SignatureEntity {
   })
   signerType?: "CLIENT" | "COMPANY" | "OTHER";
 
+  // When the provider was last asked about this envelope.
+  @Column({ name: "reconciled_at", type: "timestamp", nullable: true })
+  reconciledAt?: Date | null;
+
   @CreateDateColumn({ name: "created_at", type: "timestamp" })
   createdAt!: Date;
 

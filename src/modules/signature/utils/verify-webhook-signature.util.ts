@@ -1,4 +1,5 @@
-import { createHmac, createHash, timingSafeEqual } from "crypto";
+import { createHmac } from "crypto";
+import { safeCompare } from "../../../common/security/safe-compare";
 
 const TOLERANCE_SECONDS = 300;
 
@@ -7,16 +8,6 @@ export interface SignedDelivery {
   timestamp?: string;
   signature?: string;
   rawBody?: Buffer;
-}
-
-/** Compares hashes, so neither the content nor the length leaks by timing. */
-export function isSameSecret(received: unknown, expected: string): boolean {
-  if (typeof received !== "string") {
-    return false;
-  }
-
-  const digest = (value: string) => createHash("sha256").update(value).digest();
-  return timingSafeEqual(digest(received), digest(expected));
 }
 
 /** Standard Webhooks (https://www.standardwebhooks.com). */
@@ -43,5 +34,5 @@ export function isValidWebhookSignature(
 
   return signature
     .split(" ")
-    .some((candidate) => isSameSecret(candidate, `v1,${expected}`));
+    .some((candidate) => safeCompare(candidate, `v1,${expected}`));
 }

@@ -4,10 +4,21 @@ import { DataSource } from "typeorm";
 import { CreateSignatureRequestsTable20261202100000 } from "../../../database/migrations/20261202100000-CreateSignatureRequestsTable";
 import { SignatureEntity } from "../entities/signature.entity";
 import { SignatureStatus } from "../enums/signature-status.enum";
+import { CancelEnvelopesService } from "../services/cancel-envelopes.service";
 import { CancelSignatureRequestService } from "../services/cancel-signature-request.service";
+import { SignatureCancellationStoreService } from "../services/signature-cancellation-store.service";
 import { CreateSignatureRequestService } from "../services/create-signature-request.service";
 import { SignatureRequestStoreService } from "../services/signature-request-store.service";
 import { FakeSignatureProvider } from "./fake-signature.provider";
+
+function makeCancel(provider: FakeSignatureProvider, instance: DataSource) {
+  const store = new SignatureCancellationStoreService(instance);
+  return new CancelSignatureRequestService(
+    instance,
+    store,
+    new CancelEnvelopesService(provider, store),
+  );
+}
 
 /** Runs against a throwaway PostgreSQL (TEST_DATABASE_URL); skipped otherwise. */
 const url = process.env.TEST_DATABASE_URL;
@@ -280,7 +291,7 @@ const url = process.env.TEST_DATABASE_URL;
         { status: SignatureStatus.SIGNED },
       );
 
-    const cancel = new CancelSignatureRequestService(provider, instances[0]);
+    const cancel = makeCancel(provider, instances[0]);
     await cancel.execute("doc-1");
     await cancel.execute("doc-1");
 

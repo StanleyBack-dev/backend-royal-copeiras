@@ -145,6 +145,11 @@ export const RESPONSE_MESSAGES = {
       code: "SIGNATURE_CANCELLED",
       message: "Solicitacao de assinatura cancelada com sucesso.",
     },
+    cancellationScheduled: {
+      code: "SIGNATURE_CANCELLATION_SCHEDULED",
+      message:
+        "Cancelamento registrado. O provedor nao respondeu e vamos repetir automaticamente.",
+    },
   },
   employees: {
     created: {

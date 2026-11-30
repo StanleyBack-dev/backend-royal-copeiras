@@ -107,6 +107,22 @@ export class IdempotencyKeyStoreService {
     return this.finish(claim, IdempotencyKeyStatus.FAILED, null);
   }
 
+  /** Keys that could already be taken again: keeping them changes nothing. */
+  async purgeExpired(): Promise<number> {
+    const [, removed]: [unknown[], number] = await this.dataSource.query(
+      `
+        DELETE FROM tb_idempotency_keys
+        WHERE expires_at < now()
+          AND (
+            status <> '${IdempotencyKeyStatus.PROCESSING}'
+            OR locked_until < now()
+          )
+      `,
+    );
+
+    return removed;
+  }
+
   private async finish(
     claim: IdempotencyClaim,
     status: IdempotencyKeyStatus,

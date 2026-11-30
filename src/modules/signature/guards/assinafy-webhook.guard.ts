@@ -11,10 +11,8 @@ import type { Request } from "express";
 import { AppException } from "../../../common/exceptions/app-exception";
 import { APP_ERRORS } from "../../../common/exceptions/app-errors.catalog";
 import { isDeployedEnv } from "../../../config/environment.util";
-import {
-  isSameSecret,
-  isValidWebhookSignature,
-} from "../utils/verify-webhook-signature.util";
+import { safeCompare } from "../../../common/security/safe-compare";
+import { isValidWebhookSignature } from "../utils/verify-webhook-signature.util";
 
 type WebhookRequest = Request & { rawBody?: Buffer };
 
@@ -51,7 +49,7 @@ export class AssinafyWebhookGuard implements CanActivate {
       return true;
     }
 
-    this.accept(isSameSecret(request.query["token"], token), "invalid token");
+    this.accept(safeCompare(request.query["token"], token), "invalid token");
     return this.accept(this.isOwnAccount(request), "account_id mismatch");
   }
 
@@ -76,7 +74,7 @@ export class AssinafyWebhookGuard implements CanActivate {
     const expected = createHmac("sha256", secret)
       .update(request.rawBody)
       .digest("hex");
-    return isSameSecret(header.replace(/^sha256=/, ""), expected);
+    return safeCompare(header.replace(/^sha256=/, ""), expected);
   }
 
   private isOwnAccount(request: WebhookRequest): boolean {

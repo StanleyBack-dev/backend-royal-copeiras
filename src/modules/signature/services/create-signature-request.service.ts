@@ -1,10 +1,13 @@
 import { Inject, Injectable, Logger } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
-import { IsNull, Repository } from "typeorm";
+import { IsNull, Raw, Repository } from "typeorm";
 import { AppException } from "../../../common/exceptions/app-exception";
 import { APP_ERRORS } from "../../../common/exceptions/app-errors.catalog";
 import { buildRequestFingerprint } from "../../idempotency/utils/build-request-fingerprint.util";
-import { SIGNATURE_PROVIDER_NAME } from "../constants/signature-request.constant";
+import {
+  SIGNATURE_PROVIDER_NAME,
+  SIGNER_TYPES,
+} from "../constants/signature-request.constant";
 import type {
   ISignatureProvider,
   ProviderAssignment,
@@ -24,8 +27,6 @@ const ENDED_STATUSES = [
   SignatureStatus.CANCELLED,
   SignatureStatus.EXPIRED,
 ];
-
-const SIGNER_TYPES = [SignerType.CLIENT, SignerType.COMPANY];
 
 @Injectable()
 export class CreateSignatureRequestService {
@@ -62,6 +63,10 @@ export class CreateSignatureRequestService {
         idContracts,
         status: SignatureStatus.PENDING,
         idSignatureRequests: IsNull(),
+        envelopeId: Raw(
+          (column) =>
+            `NOT EXISTS (SELECT 1 FROM tb_signature_cancellations x WHERE x.envelope_id = ${column})`,
+        ),
       },
       order: { signerIndex: "ASC" },
     });
@@ -150,7 +155,7 @@ export class CreateSignatureRequestService {
         input.documentName,
         input.documentBase64,
       );
-      request = await this.store.saveDocument(request, envelopeId);
+      request = await this.saveDocument(request, envelopeId);
     }
 
     if (assignment) {
@@ -181,6 +186,23 @@ export class CreateSignatureRequestService {
       providerRawStatus: "pending_signature",
       signatureUrl: signatures[0]?.signatureUrl,
     };
+  }
+
+  /** A document that could not be recorded would never be found again. */
+  private async saveDocument(
+    request: ClaimedSignatureRequest,
+    envelopeId: string,
+  ): Promise<ClaimedSignatureRequest> {
+    try {
+      return await this.store.saveDocument(request, envelopeId);
+    } catch (error) {
+      await this.signatureProvider
+        .cancelRequest(envelopeId)
+        .catch(() =>
+          this.logger.error(`Document ${envelopeId} was left unused`),
+        );
+      throw error;
+    }
   }
 
   private buildSignatures(

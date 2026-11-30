@@ -88,7 +88,13 @@ export class SignatureResolver {
   async cancelSignatureRequest(
     @Args("input") input: CancelSignatureRequestInputDto,
   ) {
-    await this.cancelSignatureRequestService.execute(input.requestId);
-    return buildSuccessResponse(RESPONSE_MESSAGES.signatures.cancelled);
+    const outcome = await this.cancelSignatureRequestService.execute(
+      input.requestId,
+    );
+    return buildSuccessResponse(
+      outcome === "cancelled"
+        ? RESPONSE_MESSAGES.signatures.cancelled
+        : RESPONSE_MESSAGES.signatures.cancellationScheduled,
+    );
   }
 }
