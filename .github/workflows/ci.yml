@@ -77,6 +77,8 @@ jobs:
       - run: npm ci
       - name: ESLint
         run: npm run lint:check
+      - name: Required checks match the jobs
+        run: npm run ruleset:check
 
   typecheck:
     name: typecheck
