@@ -8,6 +8,13 @@ import { ContractStatus } from "../../contracts/enums/contract-status.enum";
 import { ActivateSignedContractService } from "./activate-signed-contract.service";
 import { SignerType } from "../enums/signer-type.enum";
 
+/**
+ * The only events that mean "this signer signed". Matched by exact name: most
+ * provider events contain "sign" (`signer_rejected_document`,
+ * `signer_viewed_document`, `assignment_created`) without being a signature.
+ */
+const SIGNED_EVENTS = new Set(["signer_signed_document", "signature.signed"]);
+
 @Injectable()
 export class ProcessSignatureWebhookService {
   private readonly logger = new Logger(ProcessSignatureWebhookService.name);
@@ -225,8 +232,7 @@ export class ProcessSignatureWebhookService {
       const eventName =
         typeof p["event"] === "string" ? p["event"].toLowerCase() : "";
       const acceptedTerms = subjectPayload?.["has_accepted_terms"] === true;
-      const isSigned =
-        eventName.includes("sign") || eventName.includes("assinad");
+      const isSigned = SIGNED_EVENTS.has(eventName);
 
       const targetSignerId = subjectSignerId ?? payloadSignerId;
       let target = targetSignerId
@@ -234,6 +240,18 @@ export class ProcessSignatureWebhookService {
             (s) => s.providerSignerId === targetSignerId,
           )
         : undefined;
+
+      // The signer id may be missing on our side. The e-mail identifies the
+      // signer just as well, as long as it belongs to a single signature.
+      const subjectEmail = this.getString(
+        subjectPayload?.["email"],
+      )?.toLowerCase();
+      if (!target && subjectEmail) {
+        const byEmail = allEnvelopeSignatures.filter(
+          (s) => s.signedByEmail?.toLowerCase() === subjectEmail,
+        );
+        target = byEmail.length === 1 ? byEmail[0] : undefined;
+      }
 
       // If target not found by provider signer ID and we only have 2 signatures
       // (typical case: client + company), try to identify by signer order
@@ -257,14 +275,6 @@ export class ProcessSignatureWebhookService {
         ) {
           target = allEnvelopeSignatures.find(
             (s) => s.signerType === SignerType.CLIENT,
-          );
-        }
-
-        // Last resort: use the order of signatures (should match signer_index)
-        if (!target && allEnvelopeSignatures.length > 0) {
-          target = allEnvelopeSignatures[0];
-          this.logger.warn(
-            `Could not identify target signer for envelopeId=${envelopeId}, using first signature (index 0)`,
           );
         }
       }
