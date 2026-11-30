@@ -12,6 +12,6 @@ export default registerAs("cors", () => {
     origin: origins,
     credentials: true,
     methods: "GET,HEAD,PUT,PATCH,POST",
-    allowedHeaders: "Content-Type,Accept,Authorization",
+    allowedHeaders: "Content-Type,Accept,Authorization,Idempotency-Key",
   };
 });

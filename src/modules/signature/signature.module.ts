@@ -20,6 +20,7 @@ import { SignatureWebhookController } from "./controllers/signature-webhook.cont
 import { CustomersModule } from "../customers/customers.module";
 import { EventsModule } from "../events/events.module";
 import { ActivateSignedContractService } from "./services/activate-signed-contract.service";
+import { IdempotencyModule } from "../idempotency/idempotency.module";
 import { PaymentsModule } from "../payments/payments.module";
 
 @Module({
@@ -29,6 +30,7 @@ import { PaymentsModule } from "../payments/payments.module";
     CustomersModule,
     EventsModule,
     PaymentsModule,
+    IdempotencyModule,
     TypeOrmModule.forFeature([
       SignatureEntity,
       ContractsEntity,
