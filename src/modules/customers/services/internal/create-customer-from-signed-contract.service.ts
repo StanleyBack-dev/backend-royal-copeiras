@@ -110,10 +110,12 @@ export class CreateCustomerFromSignedContractService {
       return null;
     }
 
-    let customer = await customersRepo.findOne({ where: { document } });
-
-    if (!customer) {
-      customer = customersRepo.create({
+    // Two contracts of the same client may be signed together: whoever comes
+    // second finds the customer instead of failing on its unique document.
+    await customersRepo
+      .createQueryBuilder()
+      .insert()
+      .values({
         idUsers: contract.idUsers,
         name: lead?.name || "Cliente",
         document,
@@ -121,9 +123,12 @@ export class CreateCustomerFromSignedContractService {
         email: lead?.email,
         phone: lead?.phone,
         isActive: true,
-      });
-      customer = await customersRepo.save(customer);
-    }
+      })
+      .orIgnore()
+      .execute();
+    const customer = await customersRepo.findOneOrFail({
+      where: { document },
+    });
 
     if (contract.idCustomers !== customer.idCustomers) {
       contract.idCustomers = customer.idCustomers;

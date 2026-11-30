@@ -22,6 +22,7 @@ async function bootstrap(): Promise<void> {
 
   app.use(
     bodyParser.json({
+      limit: "1mb",
       verify: (req: RawRequest, _res, buf: Buffer) => {
         req.rawBody = buf;
       },

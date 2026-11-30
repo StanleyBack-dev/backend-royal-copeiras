@@ -34,6 +34,8 @@ export class CloseContractWithoutSignatureService {
 
       const contract = await contractsRepo.findOne({
         where: { idContracts: input.idContracts },
+        // Serializes with the signature webhook, which locks the same row.
+        lock: { mode: "pessimistic_write" },
       });
 
       if (!contract) {

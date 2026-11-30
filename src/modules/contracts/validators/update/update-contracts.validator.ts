@@ -1,4 +1,4 @@
-import { Repository } from "typeorm";
+import { EntityManager, Repository } from "typeorm";
 import { AppException } from "../../../../common/exceptions/app-exception";
 import { APP_ERRORS } from "../../../../common/exceptions/app-errors.catalog";
 import { ContractsEntity } from "../../entities/contracts.entity";
@@ -69,6 +69,10 @@ const CONTRACT_ALLOWED_TRANSITIONS: Record<ContractStatus, ContractStatus[]> = {
 };
 
 export class UpdateContractsValidator {
+  /**
+   * The contract is locked while it is validated and saved. Otherwise an edit
+   * that started before a signature arrived would write the old status back.
+   */
   static async validateAndUpdate(
     userId: string,
     input: UpdateContractsInputDto,
@@ -78,8 +82,19 @@ export class UpdateContractsValidator {
       throw AppException.from(APP_ERRORS.contracts.idRequired, undefined);
     }
 
+    return contractsRepo.manager.transaction((manager) =>
+      this.updateLocked(input, manager),
+    );
+  }
+
+  private static async updateLocked(
+    input: UpdateContractsInputDto,
+    manager: EntityManager,
+  ): Promise<ContractsEntity> {
+    const contractsRepo = manager.getRepository(ContractsEntity);
     const record = await contractsRepo.findOne({
       where: { idContracts: input.idContracts },
+      lock: { mode: "pessimistic_write" },
     });
 
     if (!record) {
@@ -134,50 +149,9 @@ export class UpdateContractsValidator {
       );
     }
 
-    if (
+    const isBeingCanceled =
       input.status === ContractStatus.CANCELED &&
-      input.status !== record.status
-    ) {
-      return contractsRepo.manager.transaction(async (manager) => {
-        const contractsRepoTx = manager.getRepository(ContractsEntity);
-        const budgetsRepoTx = manager.getRepository(BudgetsEntity);
-
-        const rec = await contractsRepoTx.findOne({
-          where: { idContracts: input.idContracts },
-        });
-
-        if (!rec) {
-          throw AppException.from(APP_ERRORS.contracts.notFound, undefined);
-        }
-
-        rec.status = input.status ?? rec.status;
-        rec.effectiveDate = input.effectiveDate
-          ? parseContractDateOnly(input.effectiveDate)
-          : rec.effectiveDate;
-        rec.expiresAt = input.expiresAt
-          ? parseContractDateOnly(input.expiresAt)
-          : rec.expiresAt;
-        rec.body = input.body ?? rec.body;
-        rec.templateVersion = input.templateVersion ?? rec.templateVersion;
-        rec.sentVia = input.sentVia ?? rec.sentVia;
-        rec.sentAt = input.sentAt ? new Date(input.sentAt) : rec.sentAt;
-        rec.notes = input.notes ?? rec.notes;
-
-        const saved = await contractsRepoTx.save(rec);
-
-        if (rec.idBudgets) {
-          const budget = await budgetsRepoTx.findOne({
-            where: { idBudgets: rec.idBudgets },
-          });
-          if (budget) {
-            budget.status = BudgetStatus.CANCELED;
-            await budgetsRepoTx.save(budget);
-          }
-        }
-
-        return saved;
-      });
-    }
+      input.status !== record.status;
 
     record.status = input.status ?? record.status;
     record.effectiveDate = input.effectiveDate
@@ -199,7 +173,26 @@ export class UpdateContractsValidator {
       );
     }
 
-    return contractsRepo.save(record);
+    const saved = await contractsRepo.save(record);
+
+    if (isBeingCanceled && record.idBudgets) {
+      await this.cancelBudget(record.idBudgets, manager);
+    }
+
+    return saved;
+  }
+
+  private static async cancelBudget(
+    idBudgets: string,
+    manager: EntityManager,
+  ): Promise<void> {
+    const budgetsRepo = manager.getRepository(BudgetsEntity);
+    const budget = await budgetsRepo.findOne({ where: { idBudgets } });
+
+    if (budget) {
+      budget.status = BudgetStatus.CANCELED;
+      await budgetsRepo.save(budget);
+    }
   }
 
   private static applyContractorOverride(

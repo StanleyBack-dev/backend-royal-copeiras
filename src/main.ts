@@ -13,6 +13,7 @@ async function bootstrap() {
   // Attach raw body buffer to request for HMAC webhook verification
   app.use(
     bodyParser.json({
+      limit: "1mb",
       verify: (req: Request & { rawBody?: Buffer }, _res, buf: Buffer) => {
         req.rawBody = buf;
       },
