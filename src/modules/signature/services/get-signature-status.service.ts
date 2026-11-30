@@ -5,6 +5,14 @@ import type { ISignatureProvider } from "../contracts/signature-provider.contrac
 import { SIGNATURE_PROVIDER_TOKEN } from "../contracts/signature.tokens";
 import { SignatureRequestResponseDto } from "../dtos/signature-request-response.dto";
 import { SignatureEntity } from "../entities/signature.entity";
+import { SignatureStatus } from "../enums/signature-status.enum";
+
+const FINAL_STATUSES = [
+  SignatureStatus.SIGNED,
+  SignatureStatus.REJECTED,
+  SignatureStatus.CANCELLED,
+  SignatureStatus.EXPIRED,
+];
 
 @Injectable()
 export class GetSignatureStatusService {
@@ -17,20 +25,19 @@ export class GetSignatureStatusService {
 
   async execute(requestId: string): Promise<SignatureRequestResponseDto> {
     const response = await this.signatureProvider.getRequestStatus(requestId);
-    const existing = await this.signaturesRepository.find({
-      where: { envelopeId: requestId },
-    });
 
-    if (existing && existing.length > 0) {
-      const updated = existing.map((e) => {
-        e.status = response.status;
-        e.signatureUrl = response.signatureUrl ?? e.signatureUrl;
-        e.signedAt = response.completedAt
-          ? new Date(response.completedAt)
-          : e.signedAt;
-        return e;
-      });
-      await this.signaturesRepository.save(updated);
+    // The status is of the whole document. While it is open, each signer's own
+    // progress must not be overwritten by it.
+    if (FINAL_STATUSES.includes(response.status)) {
+      await this.signaturesRepository.update(
+        { envelopeId: requestId, status: SignatureStatus.PENDING },
+        {
+          status: response.status,
+          ...(response.completedAt
+            ? { signedAt: new Date(response.completedAt) }
+            : {}),
+        },
+      );
     }
 
     return { ...response };
