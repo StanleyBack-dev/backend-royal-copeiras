@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.58.1](https://github.com/StanleyBack-dev/backend-royal-copeiras/compare/v1.58.0...v1.58.1) (2026-11-30)
+
+
+### Bug Fixes
+
+* **maintenance:** report the newest migration by its name ([bbb1b87](https://github.com/StanleyBack-dev/backend-royal-copeiras/commit/bbb1b87eef5514952d47b317eac129ade03cd426))
+
 ## [1.58.0](https://github.com/StanleyBack-dev/backend-royal-copeiras/compare/v1.57.0...v1.58.0) (2026-11-30)
 
 
