@@ -32,10 +32,7 @@ describe("CreateEventFromSignedContractService", () => {
       save: jest.fn((data) =>
         Promise.resolve({ ...data, idEvents: "event-1" }),
       ),
-      createQueryBuilder: jest.fn(() => ({
-        where: jest.fn().mockReturnThis(),
-        getCount: jest.fn().mockResolvedValue(0),
-      })),
+      query: jest.fn().mockResolvedValue([{ last: 0 }]),
     } as unknown as Repository<EventEntity>;
 
     eventAssignmentsRepository = {

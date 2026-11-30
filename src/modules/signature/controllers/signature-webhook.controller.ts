@@ -2,74 +2,47 @@ import {
   Body,
   Controller,
   Get,
+  Headers,
   HttpCode,
-  Logger,
   Post,
   Query,
   UnauthorizedException,
+  UseGuards,
 } from "@nestjs/common";
-import { Public } from "../../../common/decorators/public.decorator";
 import { ConfigService } from "@nestjs/config";
-import { ProcessSignatureWebhookService } from "../services/process-signature-webhook.service";
-import * as crypto from "crypto";
+import { Public } from "../../../common/decorators/public.decorator";
+import { AssinafyWebhookGuard } from "../guards/assinafy-webhook.guard";
+import { ReceiveSignatureWebhookService } from "../services/receive-signature-webhook.service";
+import { safeCompare } from "../../../common/security/safe-compare";
 
-@Controller("api/signatures")
+@Controller()
 export class SignatureWebhookController {
-  private readonly logger = new Logger(SignatureWebhookController.name);
-
   constructor(
-    private readonly processor: ProcessSignatureWebhookService,
+    private readonly receiver: ReceiveSignatureWebhookService,
     private readonly config: ConfigService,
   ) {}
 
-  @Get("/webhook")
+  @Get("api/signatures/webhook")
   @Public()
   @HttpCode(200)
   verifyWebhook(@Query("token") token?: string) {
     const expected = this.config.get<string>("ASSINAFY_WEBHOOK_SECRET");
-    if (expected && token !== expected) {
+    if (expected && !safeCompare(token, expected)) {
       throw new UnauthorizedException();
     }
     return { ok: true };
   }
 
-  @Post("/webhook")
+  /** The second path is the older address, kept for endpoints registered on it. */
+  @Post(["api/signatures/webhook", "signature/webhook/assinafy"])
   @Public()
+  @UseGuards(AssinafyWebhookGuard)
   @HttpCode(200)
   async handleWebhook(
-    @Query("token") token: string | undefined,
     @Body() body: unknown,
+    @Headers("webhook-id") webhookId?: string,
   ) {
-    const expectedSecret = this.config.get<string>("ASSINAFY_WEBHOOK_SECRET");
-    const expectedAccountId = this.config.get<string>("ASSINAFY_ACCOUNT_ID");
-
-    // Primary security: secret token in the webhook URL query string.
-    // Register the URL as: https://api-royalcopeiras.vercel.app/api/signatures/webhook?token=<ASSINAFY_WEBHOOK_SECRET>
-    if (expectedSecret) {
-      if (
-        !token ||
-        !crypto.timingSafeEqual(Buffer.from(token), Buffer.from(expectedSecret))
-      ) {
-        this.logger.warn("Webhook rejected: invalid or missing token");
-        throw new UnauthorizedException();
-      }
-    }
-
-    // Secondary validation: account_id in payload must match configured account.
-    if (expectedAccountId) {
-      const p = body as Record<string, unknown> | null;
-      const incomingAccountId =
-        typeof p?.["account_id"] === "string" ? p["account_id"] : undefined;
-
-      if (!incomingAccountId || incomingAccountId !== expectedAccountId) {
-        this.logger.warn(
-          `Webhook rejected: account_id mismatch (received: ${incomingAccountId ?? "none"})`,
-        );
-        throw new UnauthorizedException();
-      }
-    }
-
-    await this.processor.execute(body);
+    await this.receiver.execute(body, webhookId);
     return { ok: true };
   }
 }

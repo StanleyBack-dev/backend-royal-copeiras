@@ -69,6 +69,7 @@ export const envValidationSchema = Joi.object({
   ASSINAFY_API_TOKEN: Joi.string().min(10).optional(),
   ASSINAFY_ACCOUNT_ID: Joi.string().min(5).optional(),
   ASSINAFY_WEBHOOK_SECRET: Joi.string().min(8).optional(),
+  ASSINAFY_WEBHOOK_SIGNING_SECRET: Joi.string().min(8).optional(),
   ASSINAFY_TIMEOUT_MS: Joi.number().integer().min(1000).default(15000),
   CONTRACT_COMPANY_SIGNER_NAME: Joi.string().min(2).optional(),
   CONTRACT_COMPANY_SIGNER_EMAIL: Joi.string().email().optional(),
@@ -86,6 +87,10 @@ export const envValidationSchema = Joi.object({
     .default(5),
   PUBLIC_INTAKE_CODE_TTL_MINUTES: Joi.number().integer().min(1).default(2880),
   PUBLIC_INTAKE_FORM_TTL_MINUTES: Joi.number().integer().min(1).default(60),
+
+  // Sent by the scheduled workflow as `Authorization: Bearer <CRON_SECRET>`.
+  // While unset, /internal/* rejects every request.
+  CRON_SECRET: Joi.string().min(16).allow("").optional(),
 
   // === JWT ===
   JWT_ACCESS_SECRET: Joi.string()

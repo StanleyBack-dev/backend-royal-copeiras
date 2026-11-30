@@ -2,6 +2,7 @@ import {
   Column,
   CreateDateColumn,
   Entity,
+  Index,
   JoinColumn,
   ManyToOne,
   PrimaryGeneratedColumn,
@@ -10,8 +11,12 @@ import {
 import { ContractsEntity } from "../../contracts/entities/contracts.entity";
 import { UserEntity } from "../../users/entities/user.entity";
 import { SignatureStatus } from "../enums/signature-status.enum";
+import { SignatureRequestEntity } from "./signature-request.entity";
 
 @Entity("tb_signatures")
+@Index("uq_signatures_request_signer", ["idSignatureRequests", "signerIndex"], {
+  unique: true,
+})
 export class SignatureEntity {
   @PrimaryGeneratedColumn("uuid", { name: "idtb_signatures" })
   idSignatures!: string;
@@ -22,6 +27,17 @@ export class SignatureEntity {
 
   @Column({ name: "idtb_contracts", type: "uuid" })
   idContracts!: string;
+
+  // Null for signatures created before requests were tracked.
+  @ManyToOne(() => SignatureRequestEntity, {
+    onDelete: "SET NULL",
+    nullable: true,
+  })
+  @JoinColumn({ name: "idtb_signature_requests" })
+  signatureRequest?: SignatureRequestEntity;
+
+  @Column({ name: "idtb_signature_requests", type: "uuid", nullable: true })
+  idSignatureRequests?: string | null;
 
   @ManyToOne(() => UserEntity, { onDelete: "SET NULL", nullable: true })
   @JoinColumn({ name: "idtb_users" })
@@ -87,8 +103,7 @@ export class SignatureEntity {
 
   @Column({
     name: "signature_url",
-    type: "varchar",
-    length: 255,
+    type: "text",
     nullable: true,
   })
   signatureUrl?: string;
@@ -119,6 +134,10 @@ export class SignatureEntity {
     nullable: true,
   })
   signerType?: "CLIENT" | "COMPANY" | "OTHER";
+
+  // When the provider was last asked about this envelope.
+  @Column({ name: "reconciled_at", type: "timestamp", nullable: true })
+  reconciledAt?: Date | null;
 
   @CreateDateColumn({ name: "created_at", type: "timestamp" })
   createdAt!: Date;

@@ -24,7 +24,9 @@ import { SignatureModule } from "./modules/signature/signature.module";
 import { EventsModule } from "./modules/events/events.module";
 import { PositionsModule } from "./modules/positions/positions.module";
 import { SuppliesModule } from "./modules/supplies/supplies.module";
+import { IdempotencyModule } from "./modules/idempotency/idempotency.module";
 import { PublicIntakeModule } from "./modules/public-intake/public-intake.module";
+import { MaintenanceModule } from "./modules/maintenance/maintenance.module";
 import { AppController } from "./app.controller";
 
 import { PaymentsModule } from "./modules/payments/payments.module";
@@ -60,6 +62,8 @@ import { RateLimitGuard } from "./common/guards/rate-limit.guard";
     SuppliesModule,
     PaymentsModule,
     PublicIntakeModule,
+    IdempotencyModule,
+    MaintenanceModule,
   ],
   providers: [RateLimitGuard, RequestInfoInterceptor],
 })

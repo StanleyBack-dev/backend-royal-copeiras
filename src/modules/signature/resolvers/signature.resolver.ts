@@ -19,6 +19,9 @@ import { CreateSignatureRequestService } from "../services/create-signature-requ
 import { GetSignatureStatusService } from "../services/get-signature-status.service";
 import { GetSignaturesInputDto } from "../dtos/get-signatures-input.dto";
 import { GetSignaturesListResponseDto } from "../dtos/get-signatures-list-response.dto";
+import { IdempotencyKey } from "../../idempotency/decorators/idempotency-key.decorator";
+import { IdempotencyScope } from "../../idempotency/enums/idempotency-scope.enum";
+import { IdempotencyService } from "../../idempotency/services/idempotency.service";
 import { GetSignaturesService } from "../services/get-signatures.service";
 
 @Resolver(() => CreateSignatureRequestMutationResponseDto)
@@ -28,6 +31,7 @@ export class SignatureResolver {
     private readonly getSignatureStatusService: GetSignatureStatusService,
     private readonly cancelSignatureRequestService: CancelSignatureRequestService,
     private readonly getSignaturesService: GetSignaturesService,
+    private readonly idempotencyService: IdempotencyService,
   ) {}
 
   @Query(() => GetSignaturesListResponseDto, { name: "getSignatures" })
@@ -52,9 +56,19 @@ export class SignatureResolver {
   })
   @RequirePageAccess(PageAccessKey.BUDGETS)
   async createSignatureRequest(
+    @CurrentUser() user: unknown,
     @Args("input") input: CreateSignatureRequestInputDto,
+    @IdempotencyKey() idempotencyKey?: string,
   ) {
-    const data = await this.createSignatureRequestService.execute(input);
+    const data = await this.idempotencyService.execute(
+      {
+        userId: (user as { idUsers: string }).idUsers,
+        scope: IdempotencyScope.CREATE_SIGNATURE_REQUEST,
+        key: idempotencyKey,
+        payload: input,
+      },
+      () => this.createSignatureRequestService.execute(input),
+    );
     return buildDataResponse(data, RESPONSE_MESSAGES.signatures.requestCreated);
   }
 
@@ -74,7 +88,13 @@ export class SignatureResolver {
   async cancelSignatureRequest(
     @Args("input") input: CancelSignatureRequestInputDto,
   ) {
-    await this.cancelSignatureRequestService.execute(input.requestId);
-    return buildSuccessResponse(RESPONSE_MESSAGES.signatures.cancelled);
+    const outcome = await this.cancelSignatureRequestService.execute(
+      input.requestId,
+    );
+    return buildSuccessResponse(
+      outcome === "cancelled"
+        ? RESPONSE_MESSAGES.signatures.cancelled
+        : RESPONSE_MESSAGES.signatures.cancellationScheduled,
+    );
   }
 }

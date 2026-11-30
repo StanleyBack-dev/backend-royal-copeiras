@@ -17,6 +17,23 @@ export const signaturesErrors = {
     status: HttpStatus.NOT_FOUND,
     message: "Solicitacao de assinatura nao encontrada.",
   },
+  requestInProgress: {
+    code: "SIGNATURES_REQUEST_IN_PROGRESS",
+    status: HttpStatus.CONFLICT,
+    message:
+      "Este contrato ja esta sendo enviado para assinatura. Aguarde alguns instantes e tente novamente.",
+  },
+  alreadySigned: {
+    code: "SIGNATURES_ALREADY_SIGNED",
+    status: HttpStatus.CONFLICT,
+    message:
+      "O documento ja foi assinado por todos e nao pode mais ser cancelado.",
+  },
+  webhookNotReady: {
+    code: "SIGNATURES_WEBHOOK_NOT_READY",
+    status: HttpStatus.SERVICE_UNAVAILABLE,
+    message: "Solicitacao de assinatura ainda em gravacao. Tente novamente.",
+  },
   invalidPayload: {
     code: "SIGNATURES_INVALID_PAYLOAD",
     status: HttpStatus.BAD_REQUEST,

@@ -5,6 +5,7 @@ import { APP_ERRORS } from "../../../../common/exceptions/app-errors.catalog";
 import { AuthPermission } from "../../../auth/enums/auth-permission.enum";
 import { AuthorizationService } from "../../../auth/services/authorization.service";
 import { ActivateSignedContractService } from "../../../signature/services/activate-signed-contract.service";
+import { CancelEnvelopesService } from "../../../signature/services/cancel-envelopes.service";
 import { ContractStatus } from "../../enums/contract-status.enum";
 import { ContractsEntity } from "../../entities/contracts.entity";
 
@@ -17,6 +18,7 @@ export class CloseContractWithoutSignatureService {
   constructor(
     private readonly authorizationService: AuthorizationService,
     private readonly activateSignedContractService: ActivateSignedContractService,
+    private readonly cancelEnvelopesService: CancelEnvelopesService,
     private readonly dataSource: DataSource,
   ) {}
 
@@ -29,11 +31,13 @@ export class CloseContractWithoutSignatureService {
       AuthPermission.MANAGE_BUDGETS,
     );
 
-    await this.dataSource.transaction(async (manager) => {
+    const unwanted = await this.dataSource.transaction(async (manager) => {
       const contractsRepo = manager.getRepository(ContractsEntity);
 
       const contract = await contractsRepo.findOne({
         where: { idContracts: input.idContracts },
+        // Serializes with the signature webhook, which locks the same row.
+        lock: { mode: "pessimistic_write" },
       });
 
       if (!contract) {
@@ -60,6 +64,13 @@ export class CloseContractWithoutSignatureService {
         contract.idContracts,
         manager,
       );
+
+      return this.cancelEnvelopesService.scheduleForContract(
+        manager,
+        contract.idContracts,
+      );
     });
+
+    await this.cancelEnvelopesService.attemptAll(unwanted);
   }
 }
