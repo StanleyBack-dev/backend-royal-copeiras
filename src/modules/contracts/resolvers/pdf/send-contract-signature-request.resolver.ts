@@ -6,6 +6,9 @@ import { RESPONSE_MESSAGES } from "../../../../common/responses/catalogs/respons
 import { buildSuccessResponse } from "../../../../common/responses/helpers/response.helper";
 import { RequirePermissions } from "../../../auth/decorators/require-permissions.decorator";
 import { AuthPermission } from "../../../auth/enums/auth-permission.enum";
+import { IdempotencyKey } from "../../../idempotency/decorators/idempotency-key.decorator";
+import { IdempotencyScope } from "../../../idempotency/enums/idempotency-scope.enum";
+import { IdempotencyService } from "../../../idempotency/services/idempotency.service";
 import { SendContractSignatureRequestService } from "../../services/pdf/send-contract-signature-request.service";
 
 @InputType()
@@ -19,6 +22,7 @@ export class SendContractSignatureRequestInputDto {
 export class SendContractSignatureRequestResolver {
   constructor(
     private readonly sendContractSignatureRequestService: SendContractSignatureRequestService,
+    private readonly idempotencyService: IdempotencyService,
   ) {}
 
   @Mutation(() => SuccessResponseDto, {
@@ -28,10 +32,19 @@ export class SendContractSignatureRequestResolver {
   async sendContractSignatureRequest(
     @CurrentUser() user: unknown,
     @Args("input") input: SendContractSignatureRequestInputDto,
+    @IdempotencyKey() idempotencyKey?: string,
   ) {
-    await this.sendContractSignatureRequestService.execute(
-      (user as { idUsers: string }).idUsers,
-      { idContracts: input.idContracts },
+    const userId = (user as { idUsers: string }).idUsers;
+    const payload = { idContracts: input.idContracts };
+
+    await this.idempotencyService.execute(
+      {
+        userId,
+        scope: IdempotencyScope.SEND_CONTRACT_SIGNATURE_REQUEST,
+        key: idempotencyKey,
+        payload,
+      },
+      () => this.sendContractSignatureRequestService.execute(userId, payload),
     );
 
     return buildSuccessResponse(RESPONSE_MESSAGES.contracts.signatureRequested);

@@ -6,6 +6,9 @@ import { SuccessResponseDto } from "../../../../common/responses/dtos/success-re
 import { buildSuccessResponse } from "../../../../common/responses/helpers/response.helper";
 import { RequirePermissions } from "../../../auth/decorators/require-permissions.decorator";
 import { AuthPermission } from "../../../auth/enums/auth-permission.enum";
+import { IdempotencyKey } from "../../../idempotency/decorators/idempotency-key.decorator";
+import { IdempotencyScope } from "../../../idempotency/enums/idempotency-scope.enum";
+import { IdempotencyService } from "../../../idempotency/services/idempotency.service";
 import { CloseContractWithoutSignatureService } from "../../services/pdf/close-contract-without-signature.service";
 
 @InputType()
@@ -19,6 +22,7 @@ export class CloseContractWithoutSignatureInputDto {
 export class CloseContractWithoutSignatureResolver {
   constructor(
     private readonly closeContractWithoutSignatureService: CloseContractWithoutSignatureService,
+    private readonly idempotencyService: IdempotencyService,
   ) {}
 
   @Mutation(() => SuccessResponseDto, {
@@ -28,10 +32,19 @@ export class CloseContractWithoutSignatureResolver {
   async closeContractWithoutSignature(
     @CurrentUser() user: unknown,
     @Args("input") input: CloseContractWithoutSignatureInputDto,
+    @IdempotencyKey() idempotencyKey?: string,
   ) {
-    await this.closeContractWithoutSignatureService.execute(
-      (user as { idUsers: string }).idUsers,
-      { idContracts: input.idContracts },
+    const userId = (user as { idUsers: string }).idUsers;
+    const payload = { idContracts: input.idContracts };
+
+    await this.idempotencyService.execute(
+      {
+        userId,
+        scope: IdempotencyScope.CLOSE_CONTRACT_WITHOUT_SIGNATURE,
+        key: idempotencyKey,
+        payload,
+      },
+      () => this.closeContractWithoutSignatureService.execute(userId, payload),
     );
 
     return buildSuccessResponse(

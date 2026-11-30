@@ -7,6 +7,7 @@ import { companyProfileErrors } from "./catalogs/company-profile-errors.catalog"
 import { contractsErrors } from "./catalogs/contracts-errors.catalog";
 import { employeesErrors } from "./catalogs/employees-errors.catalog";
 import { eventsErrors } from "./catalogs/events-errors.catalog";
+import { idempotencyErrors } from "./catalogs/idempotency-errors.catalog";
 import { leadsErrors } from "./catalogs/leadsErrors.catalog";
 import { mailsErrors } from "./catalogs/mails-errors.catalog";
 import { pdfErrors } from "./catalogs/pdf-errors.catalog";
@@ -30,6 +31,7 @@ export const APP_ERRORS = {
   companyProfile: companyProfileErrors,
   publicIntake: publicIntakeErrors,
   customers: customersErrors,
+  idempotency: idempotencyErrors,
   employees: employeesErrors,
   events: eventsErrors,
   mails: mailsErrors,
