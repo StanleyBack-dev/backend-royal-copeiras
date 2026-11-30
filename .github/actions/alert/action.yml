@@ -1,0 +1,32 @@
+name: Alert the administrators
+description: >-
+  Tells the ADMIN_MASTER users by e-mail, through the API, that a workflow
+  failed. Does nothing while API_URL/CRON_SECRET are not set, and never fails:
+  GitHub's own e-mail about the run still goes out.
+inputs:
+  api-url:
+    required: false
+    description: Public URL of the API
+  cron-secret:
+    required: false
+    description: CRON_SECRET of the API
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        API_URL: ${{ inputs.api-url }}
+        CRON_SECRET: ${{ inputs.cron-secret }}
+        RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+      run: |
+        if [ -z "$API_URL" ] || [ -z "$CRON_SECRET" ]; then
+          echo "API_URL/CRON_SECRET not set: skipping."
+          exit 0
+        fi
+        jq -n --arg repository "$GITHUB_REPOSITORY" --arg workflow "$GITHUB_WORKFLOW" \
+          --arg job "$GITHUB_JOB" --arg runUrl "$RUN_URL" --arg branch "$GITHUB_REF_NAME" \
+          '{repository: $repository, workflow: $workflow, job: $job, runUrl: $runUrl, branch: $branch}' |
+          curl --silent --show-error --output /dev/null --max-time 30 -X POST \
+            -H "Authorization: Bearer $CRON_SECRET" \
+            -H "Content-Type: application/json" --data @- \
+            "$API_URL/internal/alerts/workflow-failed" || true

@@ -5,6 +5,7 @@ import { DevRedirectMailProvider } from "./providers/dev-redirect-mail.provider"
 import { LogMailProvider } from "./providers/log-mail.provider";
 import { resolveMailDelivery } from "./utils/mail-delivery.util";
 import { MAIL_PROVIDER_TOKEN } from "./contracts/mail.tokens";
+import { WorkflowFailureEmailService } from "./services/workflow-failure-email.service";
 import { PasswordRecoveryEmailService } from "./services/password-recovery-email.service";
 import { UserOnboardingEmailService } from "./services/user-onboarding-email.service";
 import { PublicBudgetRequestNotificationEmailService } from "./services/public-budget-request-notification-email.service";
@@ -46,12 +47,14 @@ import { PublicBudgetRequestNotificationEmailService } from "./services/public-b
     PasswordRecoveryEmailService,
     UserOnboardingEmailService,
     PublicBudgetRequestNotificationEmailService,
+    WorkflowFailureEmailService,
   ],
   exports: [
     MAIL_PROVIDER_TOKEN,
     PasswordRecoveryEmailService,
     UserOnboardingEmailService,
     PublicBudgetRequestNotificationEmailService,
+    WorkflowFailureEmailService,
   ],
 })
 export class MailModule {}
