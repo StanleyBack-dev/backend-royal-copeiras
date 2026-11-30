@@ -1,7 +1,9 @@
 import { SignatureSignerInputDto } from "../dtos/signature-signer-input.dto";
+import { SignatureWebhookEvent } from "../interfaces/signature-webhook.interface";
 import { SignatureStatus } from "../enums/signature-status.enum";
 
 export interface ProviderAssignment {
+  signers: Array<{ id: string; name?: string; email?: string }>;
   signingUrls: Array<{ signerId?: string; url?: string }>;
 }
 
@@ -30,6 +32,11 @@ export interface ISignatureProvider {
     signerIds: string[],
   ): Promise<ProviderAssignment>;
   getRequestStatus(requestId: string): Promise<SignatureStatusResult>;
-  /** Cancelling something that no longer exists succeeds. */
+  /** The document as if a webhook had just told it; null when not found. */
+  findDocumentState(documentId: string): Promise<SignatureWebhookEvent | null>;
+  /**
+   * Cancelling something that no longer exists succeeds. What everybody already
+   * signed cannot be cancelled, and fails with `alreadySigned`.
+   */
   cancelRequest(requestId: string): Promise<void>;
 }

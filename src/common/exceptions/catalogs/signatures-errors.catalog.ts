@@ -23,6 +23,12 @@ export const signaturesErrors = {
     message:
       "Este contrato ja esta sendo enviado para assinatura. Aguarde alguns instantes e tente novamente.",
   },
+  alreadySigned: {
+    code: "SIGNATURES_ALREADY_SIGNED",
+    status: HttpStatus.CONFLICT,
+    message:
+      "O documento ja foi assinado por todos e nao pode mais ser cancelado.",
+  },
   webhookNotReady: {
     code: "SIGNATURES_WEBHOOK_NOT_READY",
     status: HttpStatus.SERVICE_UNAVAILABLE,

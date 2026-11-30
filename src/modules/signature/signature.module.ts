@@ -24,6 +24,15 @@ import { ProcessSignatureWebhookService } from "./services/process-signature-web
 import { SignatureWebhookController } from "./controllers/signature-webhook.controller";
 import { CustomersModule } from "../customers/customers.module";
 import { EventsModule } from "../events/events.module";
+import { SignatureCancellationEntity } from "./entities/signature-cancellation.entity";
+import { ApplySignatureEventService } from "./services/apply-signature-event.service";
+import { CancelEnvelopesService } from "./services/cancel-envelopes.service";
+import { ReconcileEnvelopeService } from "./services/reconcile-envelope.service";
+import { ReconcileEnvelopesService } from "./services/reconcile-envelopes.service";
+import { ReprocessWebhookEventsService } from "./services/reprocess-webhook-events.service";
+import { ResolveAbandonedRequestsService } from "./services/resolve-abandoned-requests.service";
+import { SignatureCancellationStoreService } from "./services/signature-cancellation-store.service";
+import { SignatureMaintenanceService } from "./services/signature-maintenance.service";
 import { ActivateSignedContractService } from "./services/activate-signed-contract.service";
 import { IdempotencyModule } from "../idempotency/idempotency.module";
 import { PaymentsModule } from "../payments/payments.module";
@@ -40,6 +49,7 @@ import { PaymentsModule } from "../payments/payments.module";
       SignatureEntity,
       SignatureRequestEntity,
       SignatureWebhookEventEntity,
+      SignatureCancellationEntity,
       ContractsEntity,
       UserEntity,
       LeadsEntity,
@@ -58,6 +68,14 @@ import { PaymentsModule } from "../payments/payments.module";
     ReceiveSignatureWebhookService,
     SignatureWebhookInboxService,
     ProcessSignatureWebhookService,
+    ApplySignatureEventService,
+    SignatureCancellationStoreService,
+    CancelEnvelopesService,
+    ReconcileEnvelopeService,
+    ReconcileEnvelopesService,
+    ReprocessWebhookEventsService,
+    ResolveAbandonedRequestsService,
+    SignatureMaintenanceService,
     ActivateSignedContractService,
     {
       provide: SIGNATURE_PROVIDER_TOKEN,
@@ -68,6 +86,8 @@ import { PaymentsModule } from "../payments/payments.module";
     CreateSignatureRequestService,
     GetSignatureStatusService,
     CancelSignatureRequestService,
+    CancelEnvelopesService,
+    SignatureMaintenanceService,
     GetSignaturesService,
     ActivateSignedContractService,
   ],

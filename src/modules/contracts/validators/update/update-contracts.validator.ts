@@ -68,6 +68,12 @@ const CONTRACT_ALLOWED_TRANSITIONS: Record<ContractStatus, ContractStatus[]> = {
   [ContractStatus.CANCELED]: [],
 };
 
+/** Runs in the same transaction: both are saved or none. */
+export type ContractAfterSave = (
+  saved: ContractsEntity,
+  manager: EntityManager,
+) => Promise<void>;
+
 export class UpdateContractsValidator {
   /**
    * The contract is locked while it is validated and saved. Otherwise an edit
@@ -77,19 +83,21 @@ export class UpdateContractsValidator {
     userId: string,
     input: UpdateContractsInputDto,
     contractsRepo: Repository<ContractsEntity>,
+    afterSave?: ContractAfterSave,
   ): Promise<ContractsEntity> {
     if (!input.idContracts) {
       throw AppException.from(APP_ERRORS.contracts.idRequired, undefined);
     }
 
     return contractsRepo.manager.transaction((manager) =>
-      this.updateLocked(input, manager),
+      this.updateLocked(input, manager, afterSave),
     );
   }
 
   private static async updateLocked(
     input: UpdateContractsInputDto,
     manager: EntityManager,
+    afterSave?: ContractAfterSave,
   ): Promise<ContractsEntity> {
     const contractsRepo = manager.getRepository(ContractsEntity);
     const record = await contractsRepo.findOne({
@@ -178,6 +186,8 @@ export class UpdateContractsValidator {
     if (isBeingCanceled && record.idBudgets) {
       await this.cancelBudget(record.idBudgets, manager);
     }
+
+    await afterSave?.(saved, manager);
 
     return saved;
   }

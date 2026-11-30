@@ -1,6 +1,11 @@
 import { HttpStatus } from "@nestjs/common";
 
 export const authErrors = {
+  invalidCronSecret: {
+    code: "AUTH_INVALID_CRON_SECRET",
+    status: HttpStatus.UNAUTHORIZED,
+    message: "Requisicao de agendamento nao autorizada.",
+  },
   accessTokenMissing: {
     code: "AUTH_ACCESS_TOKEN_MISSING",
     status: HttpStatus.UNAUTHORIZED,

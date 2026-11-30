@@ -5,6 +5,10 @@ import { DataSource, EntityManager } from "typeorm";
 import { AppException } from "../../../common/exceptions/app-exception";
 import { APP_ERRORS } from "../../../common/exceptions/app-errors.catalog";
 import {
+  ABANDONED_REQUEST_MINUTES,
+  MAX_ABANDONED_REQUEST_ATTEMPTS,
+} from "../constants/signature-maintenance.constant";
+import {
   SIGNATURE_PROVIDER_NAME,
   SIGNATURE_REQUEST_LEASE_SECONDS,
 } from "../constants/signature-request.constant";
@@ -72,6 +76,51 @@ export class SignatureRequestStoreService {
     return rows.length > 0 ? { ...rows[0], lockToken } : null;
   }
 
+  /** Takes over a send that stopped after its document was uploaded. */
+  async claimAbandoned(): Promise<ClaimedSignatureRequest | null> {
+    const lockToken = randomUUID();
+    const [rows]: [SignatureRequestRecord[], number] =
+      await this.dataSource.query(
+        `
+          UPDATE tb_signature_requests AS r
+          SET lock_token = $1,
+              locked_until = now() + make_interval(secs => $2),
+              attempts = r.attempts + 1,
+              updated_at = now()
+          WHERE r.idtb_signature_requests = (
+            SELECT idtb_signature_requests FROM tb_signature_requests
+            WHERE is_active
+              AND step = '${SignatureRequestStep.DOCUMENT_UPLOADED}'
+              AND envelope_id IS NOT NULL
+              AND attempts < ${MAX_ABANDONED_REQUEST_ATTEMPTS}
+              AND (locked_until IS NULL OR locked_until < now())
+              AND updated_at < now() - make_interval(mins => ${ABANDONED_REQUEST_MINUTES})
+            ORDER BY updated_at
+            LIMIT 1
+            FOR UPDATE SKIP LOCKED
+          )
+          RETURNING
+            r.idtb_signature_requests AS id,
+            r.idtb_contracts AS "idContracts",
+            r.content_hash AS "contentHash",
+            r.step,
+            r.envelope_id AS "envelopeId",
+            r.signer_ids AS "signerIds"
+        `,
+        [lockToken, SIGNATURE_REQUEST_LEASE_SECONDS],
+      );
+
+    return rows.length > 0 ? { ...rows[0], lockToken } : null;
+  }
+
+  /** Throws when another execution has taken the request over. */
+  async assertOwned(
+    manager: EntityManager,
+    request: ClaimedSignatureRequest,
+  ): Promise<void> {
+    await this.update(manager, request, "step = step", []);
+  }
+
   async saveSigners(
     request: ClaimedSignatureRequest,
     signerIds: string[],
@@ -107,6 +156,12 @@ export class SignatureRequestStoreService {
     signatures: SignatureRow[],
   ): Promise<void> {
     await this.dataSource.transaction(async (manager) => {
+      // Contract first, then request: the order in which a cancellation locks
+      // them. The other way around, the two could wait for each other.
+      await manager.query(
+        `SELECT 1 FROM tb_contracts WHERE idtb_contracts = $1 FOR KEY SHARE`,
+        [request.idContracts],
+      );
       await this.update(manager, request, "step = $3", [
         SignatureRequestStep.COMPLETED,
       ]);

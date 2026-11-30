@@ -88,6 +88,10 @@ export const envValidationSchema = Joi.object({
   PUBLIC_INTAKE_CODE_TTL_MINUTES: Joi.number().integer().min(1).default(2880),
   PUBLIC_INTAKE_FORM_TTL_MINUTES: Joi.number().integer().min(1).default(60),
 
+  // Sent by the scheduled workflow as `Authorization: Bearer <CRON_SECRET>`.
+  // While unset, /internal/* rejects every request.
+  CRON_SECRET: Joi.string().min(16).allow("").optional(),
+
   // === JWT ===
   JWT_ACCESS_SECRET: Joi.string()
     .min(32)

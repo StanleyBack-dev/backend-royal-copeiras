@@ -4,7 +4,7 @@ import { join } from "path";
 import { DataSource, Repository } from "typeorm";
 import { AuthorizationService } from "../../../auth/services/authorization.service";
 import { LeadsEntity } from "../../../leads/entities/leads.entity";
-import { CancelSignatureRequestService } from "../../../signature/services/cancel-signature-request.service";
+import { CancelEnvelopesService } from "../../../signature/services/cancel-envelopes.service";
 import { CreateSignatureRequestService } from "../../../signature/services/create-signature-request.service";
 import { ContractsEntity } from "../../entities/contracts.entity";
 import { ContractStatus } from "../../enums/contract-status.enum";
@@ -88,7 +88,11 @@ const url = process.env.TEST_DATABASE_URL;
       {
         execute: createRequest,
       } as unknown as CreateSignatureRequestService,
-      { execute: cancel } as unknown as CancelSignatureRequestService,
+      {
+        scheduleForContract: (_: unknown, id: string) =>
+          Promise.resolve([`envelope of ${id}`]),
+        attemptAll: cancel,
+      } as unknown as CancelEnvelopesService,
       {
         generateFromContract: (contract: ContractsEntity) => ({
           pdfBuffer: Buffer.from(""),
@@ -143,7 +147,7 @@ const url = process.env.TEST_DATABASE_URL;
     await expect(send()).rejects.toMatchObject({ status: 400 });
 
     expect((await reload()).status).toBe(ContractStatus.CANCELED);
-    expect(cancel).toHaveBeenCalledWith("doc-1");
+    expect(cancel).toHaveBeenCalledWith([`envelope of ${idContracts}`]);
   });
 
   it("keeps a snapshot change made while sending", async () => {

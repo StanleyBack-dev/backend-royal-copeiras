@@ -1,4 +1,5 @@
 import { ConfigService } from "@nestjs/config";
+import { AppException } from "../../../common/exceptions/app-exception";
 import { SignatureStatus } from "../enums/signature-status.enum";
 import { AssinafyHttpClient } from "../providers/assinafy-http.client";
 import { AssinafySignatureProvider } from "../providers/assinafy-signature.provider";
@@ -137,10 +138,54 @@ describe("AssinafySignatureProvider", () => {
     await expect(provider.cancelRequest("d1")).resolves.toBeUndefined();
   });
 
-  it("does not report as cancelled what could not be cancelled", async () => {
-    script({ "DELETE /documents/d1": [{ status: 400, body: "certificated" }] });
+  it.each([
+    ["certificated", 400, "SIGNATURES_ALREADY_SIGNED"],
+    ["certificating", 409, "SIGNATURES_ALREADY_SIGNED"],
+    ["metadata_processing", 400, "SIGNATURES_PROVIDER_REQUEST_FAILED"],
+  ])(
+    "a refusal to cancel a %s document says why",
+    async (status, http, code) => {
+      script({
+        "DELETE /documents/d1": [{ status: http, body: "refused" }],
+        [DOC]: [{ data: { id: "d1", status } }],
+      });
 
-    await expect(provider.cancelRequest("d1")).rejects.toThrow();
+      const error = await provider.cancelRequest("d1").catch((e: unknown) => e);
+      expect((error as AppException).getResponse()).toMatchObject({ code });
+    },
+  );
+
+  it("reads the state of a document as an event", async () => {
+    script({
+      [DOC]: [
+        {
+          data: {
+            id: "d1",
+            status: "pending_signature",
+            assignment: {
+              items: [{ signer: { id: "s1" }, completed: true }],
+              signers: [
+                { id: "s1", completed: true },
+                { id: "s2", completed: true },
+                { id: "s3", completed: false },
+                { id: "s4" },
+              ],
+            },
+          },
+        },
+        { status: 404, body: "" },
+      ],
+    });
+
+    const event = await provider.findDocumentState("d1");
+    expect(event).toMatchObject({
+      envelopeId: "d1",
+      documentOutcome: undefined,
+    });
+    expect(new Set(event!.completedSigners.map((item) => item.id))).toEqual(
+      new Set(["s1", "s2"]),
+    );
+    expect(await provider.findDocumentState("d1")).toBeNull();
   });
 
   it("finds the signer another request has just created", async () => {

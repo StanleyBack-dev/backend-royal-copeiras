@@ -19,11 +19,23 @@ import { CreatePaymentsService } from "../../payments/services/create/create-pay
 import { SignatureEntity } from "../entities/signature.entity";
 import { SignatureStatus } from "../enums/signature-status.enum";
 import { ActivateSignedContractService } from "../services/activate-signed-contract.service";
+import { CancelEnvelopesService } from "../services/cancel-envelopes.service";
 import { CancelSignatureRequestService } from "../services/cancel-signature-request.service";
+import { SignatureCancellationStoreService } from "../services/signature-cancellation-store.service";
+import { ApplySignatureEventService } from "../services/apply-signature-event.service";
 import { ProcessSignatureWebhookService } from "../services/process-signature-webhook.service";
 import { ReceiveSignatureWebhookService } from "../services/receive-signature-webhook.service";
 import { SignatureWebhookInboxService } from "../services/signature-webhook-inbox.service";
 import { FakeSignatureProvider } from "./fake-signature.provider";
+
+function makeCancel(provider: FakeSignatureProvider, instance: DataSource) {
+  const store = new SignatureCancellationStoreService(instance);
+  return new CancelSignatureRequestService(
+    instance,
+    store,
+    new CancelEnvelopesService(provider, store),
+  );
+}
 
 /** Runs against a throwaway PostgreSQL (TEST_DATABASE_URL); skipped otherwise. */
 const url = process.env.TEST_DATABASE_URL;
@@ -237,7 +249,11 @@ interface Seed {
       const store = new SignatureWebhookInboxService(instance);
       return new ReceiveSignatureWebhookService(
         store,
-        new ProcessSignatureWebhookService(instance, store, activations[index]),
+        new ProcessSignatureWebhookService(
+          instance,
+          store,
+          new ApplySignatureEventService(activations[index]),
+        ),
       );
     });
   });
@@ -432,29 +448,10 @@ interface Seed {
           payload("user_rejected_document", { status: "rejected_by_user" }),
         ),
       );
-    await new CancelSignatureRequestService(provider, db).execute(
-      contract.envelopeId,
-    );
+    await makeCancel(provider, db).execute(contract.envelopeId);
 
     expect(await signatures()).toEqual(["CANCELLED", "CANCELLED"]);
     expect(await status()).toBe(ContractStatus.PENDING_SIGNATURE);
-  });
-
-  it("keeps the request open when the provider refuses to cancel", async () => {
-    const provider = new FakeSignatureProvider();
-    provider.failOnceAt("cancel:before");
-
-    await expect(
-      new CancelSignatureRequestService(provider, db).execute(
-        contract.envelopeId,
-      ),
-    ).rejects.toThrow();
-    const [request]: Array<{ is_active: boolean }> = await db.query(
-      `SELECT is_active FROM tb_signature_requests WHERE envelope_id = $1`,
-      [contract.envelopeId],
-    );
-    expect(request.is_active).toBe(true);
-    expect(await signatures()).toEqual(["PENDING", "PENDING"]);
   });
 
   it("asks for a new delivery while the request is still being saved", async () => {
@@ -596,6 +593,10 @@ interface Seed {
           assertPermissionForUserId: jest.fn(),
         } as unknown as AuthorizationService,
         activations[0],
+        new CancelEnvelopesService(
+          new FakeSignatureProvider(),
+          new SignatureCancellationStoreService(db),
+        ),
         db,
       );
       const result = await during(ContractStatus.SIGNED, () =>

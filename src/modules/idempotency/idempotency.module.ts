@@ -7,6 +7,6 @@ import { IdempotencyService } from "./services/idempotency.service";
 @Module({
   imports: [TypeOrmModule.forFeature([IdempotencyKeyEntity])],
   providers: [IdempotencyKeyStoreService, IdempotencyService],
-  exports: [IdempotencyService],
+  exports: [IdempotencyService, IdempotencyKeyStoreService],
 })
 export class IdempotencyModule {}

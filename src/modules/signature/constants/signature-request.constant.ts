@@ -1,3 +1,8 @@
+import { SignerType } from "../enums/signer-type.enum";
+
+/** Who signs, in the order the signers are sent. */
+export const SIGNER_TYPES = [SignerType.CLIENT, SignerType.COMPANY];
+
 export const SIGNATURE_PROVIDER_NAME = "assinafy";
 
 /**

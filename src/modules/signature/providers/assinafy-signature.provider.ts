@@ -9,12 +9,19 @@ import type {
 } from "../contracts/signature-provider.contract";
 import { SignatureSignerInputDto } from "../dtos/signature-signer-input.dto";
 import { SignatureStatus } from "../enums/signature-status.enum";
+import { SignatureWebhookEvent } from "../interfaces/signature-webhook.interface";
+import { parseSignatureWebhook } from "../utils/parse-signature-webhook.util";
 import { mapAssinafyStatus } from "../utils/map-assinafy-status.util";
 import { AssinafyHttpClient, getAssinafyFailure } from "./assinafy-http.client";
 
 interface AssinafyAssignment {
   id?: string;
   signing_urls?: Array<{ signer_id?: string; url?: string | null }>;
+  signers?: Array<{
+    id?: string;
+    full_name?: string | null;
+    email?: string | null;
+  }>;
 }
 
 interface AssinafyDocument {
@@ -151,15 +158,38 @@ export class AssinafySignatureProvider implements ISignatureProvider {
     };
   }
 
+  async findDocumentState(
+    documentId: string,
+  ): Promise<SignatureWebhookEvent | null> {
+    const document = await this.findDocument(documentId);
+
+    return document?.id
+      ? parseSignatureWebhook({ event: "reconciliation", object: document })
+      : null;
+  }
+
   async cancelRequest(requestId: string): Promise<void> {
     this.http.ensureConfigured();
 
     try {
       await this.http.request(`/documents/${requestId}`, { method: "DELETE" });
     } catch (error) {
-      if (getAssinafyFailure(error)?.status !== 404) {
-        throw error;
+      const status = getAssinafyFailure(error)?.status;
+      if (status === 404) {
+        return;
       }
+      if (status === 400 || status === 409) {
+        await this.assertNotSigned(requestId);
+      }
+      throw error;
+    }
+  }
+
+  /** Other refusals are temporary: the file is still being processed. */
+  private async assertNotSigned(documentId: string): Promise<void> {
+    const document = await this.findDocument(documentId);
+    if (mapAssinafyStatus(document?.status) === SignatureStatus.SIGNED) {
+      throw AppException.from(APP_ERRORS.signatures.alreadySigned, undefined);
     }
   }
 
@@ -231,6 +261,17 @@ export class AssinafySignatureProvider implements ISignatureProvider {
     }
 
     return {
+      signers: (assignment.signers ?? []).flatMap((signer) =>
+        signer.id
+          ? [
+              {
+                id: signer.id,
+                name: signer.full_name ?? undefined,
+                email: signer.email ?? undefined,
+              },
+            ]
+          : [],
+      ),
       signingUrls: (assignment.signing_urls ?? []).map((item) => ({
         signerId: item.signer_id,
         url: item.url ?? undefined,

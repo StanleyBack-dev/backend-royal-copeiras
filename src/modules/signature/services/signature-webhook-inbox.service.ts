@@ -1,6 +1,12 @@
 import { Injectable } from "@nestjs/common";
 import { InjectDataSource } from "@nestjs/typeorm";
 import { DataSource, EntityManager } from "typeorm";
+import {
+  FINISHED_EVENT_RETENTION_DAYS,
+  MAX_WEBHOOK_EVENT_ATTEMPTS,
+  UNFINISHED_EVENT_RETENTION_DAYS,
+} from "../constants/signature-maintenance.constant";
+import { retryDelaySql } from "../utils/retry-delay.util";
 import { WebhookEventStatus } from "../enums/webhook-event-status.enum";
 import {
   StoredWebhookEvent,
@@ -71,6 +77,49 @@ export class SignatureWebhookInboxService {
       `,
       [id, status],
     );
+  }
+
+  /**
+   * Takes the next event left unfinished. The delay also keeps away from a
+   * delivery being processed at this very moment.
+   */
+  async claimNext(): Promise<{ id: string; isLastAttempt: boolean } | null> {
+    const [rows]: [Array<{ id: string; isLastAttempt: boolean }>, number] =
+      await this.dataSource.query(
+        `
+          UPDATE tb_signature_webhook_events AS e
+          SET attempts = e.attempts + 1, updated_at = now()
+          WHERE e.idtb_signature_webhook_events = (
+            SELECT idtb_signature_webhook_events
+            FROM tb_signature_webhook_events
+            WHERE status IN ('${WebhookEventStatus.RECEIVED}', '${WebhookEventStatus.FAILED}')
+              AND attempts < ${MAX_WEBHOOK_EVENT_ATTEMPTS}
+              AND updated_at < now() - ${retryDelaySql("attempts")}
+            ORDER BY updated_at
+            LIMIT 1
+            FOR UPDATE SKIP LOCKED
+          )
+          RETURNING e.idtb_signature_webhook_events AS id,
+            e.attempts >= ${MAX_WEBHOOK_EVENT_ATTEMPTS} AS "isLastAttempt"
+        `,
+      );
+
+    return rows[0] ?? null;
+  }
+
+  /** Payloads hold personal data, kept only while useful to investigate. */
+  async purge(): Promise<number> {
+    const [, removed]: [unknown[], number] = await this.dataSource.query(
+      `
+        DELETE FROM tb_signature_webhook_events
+        WHERE created_at < now() - make_interval(days => CASE
+          WHEN status IN ('${WebhookEventStatus.PROCESSED}', '${WebhookEventStatus.IGNORED}')
+          THEN ${FINISHED_EVENT_RETENTION_DAYS}
+          ELSE ${UNFINISHED_EVENT_RETENTION_DAYS} END)
+      `,
+    );
+
+    return removed;
   }
 
   async fail(id: string, error: unknown): Promise<void> {

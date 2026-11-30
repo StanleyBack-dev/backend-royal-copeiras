@@ -8,9 +8,20 @@ import { UpdateContractsInputDto } from "../../dtos/update/update-contracts-inpu
 import { UpdateContractsResponseDto } from "../../dtos/update/update-contracts-response.dto";
 import { IContract } from "../../interface/contract.interface";
 import { UpdateContractsValidator } from "../../validators/update/update-contracts.validator";
-import { GetSignaturesService } from "../../../signature/services/get-signatures.service";
-import { CancelSignatureRequestService } from "../../../signature/services/cancel-signature-request.service";
+import { CancelEnvelopesService } from "../../../signature/services/cancel-envelopes.service";
 import { ContractStatus } from "../../enums/contract-status.enum";
+
+/**
+ * Statuses in which nobody must be able to sign what was sent before. A draft
+ * is one of them: its content may change.
+ */
+const ENVELOPE_UNWANTED_STATUSES = [
+  ContractStatus.DRAFT,
+  ContractStatus.CANCELED,
+  ContractStatus.REJECTED,
+  ContractStatus.EXPIRED,
+  ContractStatus.CLOSED_WITHOUT_SIGNATURE,
+];
 
 @Injectable()
 export class UpdateContractsService {
@@ -18,8 +29,7 @@ export class UpdateContractsService {
     @InjectRepository(ContractsEntity)
     private readonly contractsRepository: Repository<ContractsEntity>,
     private readonly authorizationService: AuthorizationService,
-    private readonly getSignaturesService: GetSignaturesService,
-    private readonly cancelSignatureRequestService: CancelSignatureRequestService,
+    private readonly cancelEnvelopesService: CancelEnvelopesService,
   ) {}
 
   async execute(
@@ -31,42 +41,22 @@ export class UpdateContractsService {
       AuthPermission.MANAGE_BUDGETS,
     );
 
+    let unwantedEnvelopes: string[] = [];
     const updated = await UpdateContractsValidator.validateAndUpdate(
       userId,
       input,
       this.contractsRepository,
-    );
-
-    // If contract was canceled, try to cancel any pending signature envelopes
-    try {
-      const willBeCanceled =
-        input.status === ContractStatus.CANCELED ||
-        updated.status === ContractStatus.CANCELED;
-      if (willBeCanceled && input.idContracts) {
-        try {
-          const sigs = await this.getSignaturesService.findAll(userId, {
-            idContracts: input.idContracts,
-            limit: 100,
-          });
-          const items = sigs.items || [];
-          for (const item of items) {
-            if (item.envelopeId) {
-              try {
-                await this.cancelSignatureRequestService.execute(
-                  item.envelopeId,
-                );
-              } catch {
-                // ignore per-envelope errors and continue
-              }
-            }
-          }
-        } catch {
-          // ignore errors listing signatures
+      async (saved, manager) => {
+        if (ENVELOPE_UNWANTED_STATUSES.includes(saved.status)) {
+          unwantedEnvelopes =
+            await this.cancelEnvelopesService.scheduleForContract(
+              manager,
+              saved.idContracts,
+            );
         }
-      }
-    } catch {
-      // swallow to avoid breaking update flow
-    }
+      },
+    );
+    await this.cancelEnvelopesService.attemptAll(unwantedEnvelopes);
 
     return UpdateContractsResponseDto.fromEntity(updated);
   }

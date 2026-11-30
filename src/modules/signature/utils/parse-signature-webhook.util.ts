@@ -96,13 +96,18 @@ export function parseSignatureWebhook(payload: unknown): SignatureWebhookEvent {
         asText(body["signerId"]) ??
         asText(body["signer_id"]),
     },
-    completedSigners: items
-      .filter(
-        (item) =>
-          item["completed"] === true ||
-          asText(item["value"])?.toUpperCase() === "SIGNED",
-      )
-      .map((item) => toSigner(asObject(item["signer"]))),
+    completedSigners: [
+      ...items
+        .filter(
+          (item) =>
+            item["completed"] === true ||
+            asText(item["value"])?.toUpperCase() === "SIGNED",
+        )
+        .map((item) => toSigner(asObject(item["signer"]))),
+      ...asArray(assignment["signers"])
+        .filter((signer) => signer["completed"] === true)
+        .map(toSigner),
+    ],
     consentingSigners: [subject, ...items.map((i) => asObject(i["signer"]))]
       .map(toSigner)
       .filter((signer) => signer.acceptedTerms),
