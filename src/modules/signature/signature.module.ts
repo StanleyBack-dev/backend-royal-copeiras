@@ -16,8 +16,10 @@ import { ContractsEntity } from "../contracts/entities/contracts.entity";
 import { UserEntity } from "../users/entities/user.entity";
 import { LeadsEntity } from "../leads/entities/leads.entity";
 import { LeadsModule } from "../leads/leads.module";
-import { ProcessSignatureCallbackService } from "./services/process-signature-callback.service";
-import { AssinafyWebhookController } from "./controllers/assinafy-webhook.controller";
+import { SignatureWebhookEventEntity } from "./entities/signature-webhook-event.entity";
+import { AssinafyWebhookGuard } from "./guards/assinafy-webhook.guard";
+import { ReceiveSignatureWebhookService } from "./services/receive-signature-webhook.service";
+import { SignatureWebhookInboxService } from "./services/signature-webhook-inbox.service";
 import { ProcessSignatureWebhookService } from "./services/process-signature-webhook.service";
 import { SignatureWebhookController } from "./controllers/signature-webhook.controller";
 import { CustomersModule } from "../customers/customers.module";
@@ -37,12 +39,13 @@ import { PaymentsModule } from "../payments/payments.module";
     TypeOrmModule.forFeature([
       SignatureEntity,
       SignatureRequestEntity,
+      SignatureWebhookEventEntity,
       ContractsEntity,
       UserEntity,
       LeadsEntity,
     ]),
   ],
-  controllers: [AssinafyWebhookController, SignatureWebhookController],
+  controllers: [SignatureWebhookController],
   providers: [
     AssinafyHttpClient,
     SignatureRequestStoreService,
@@ -51,7 +54,9 @@ import { PaymentsModule } from "../payments/payments.module";
     GetSignatureStatusService,
     CancelSignatureRequestService,
     GetSignaturesService,
-    ProcessSignatureCallbackService,
+    AssinafyWebhookGuard,
+    ReceiveSignatureWebhookService,
+    SignatureWebhookInboxService,
     ProcessSignatureWebhookService,
     ActivateSignedContractService,
     {

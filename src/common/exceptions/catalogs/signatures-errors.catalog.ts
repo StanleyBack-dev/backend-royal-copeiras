@@ -23,6 +23,11 @@ export const signaturesErrors = {
     message:
       "Este contrato ja esta sendo enviado para assinatura. Aguarde alguns instantes e tente novamente.",
   },
+  webhookNotReady: {
+    code: "SIGNATURES_WEBHOOK_NOT_READY",
+    status: HttpStatus.SERVICE_UNAVAILABLE,
+    message: "Solicitacao de assinatura ainda em gravacao. Tente novamente.",
+  },
   invalidPayload: {
     code: "SIGNATURES_INVALID_PAYLOAD",
     status: HttpStatus.BAD_REQUEST,

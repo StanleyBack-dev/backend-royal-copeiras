@@ -139,14 +139,22 @@ export class CreateEventFromSignedContractService {
     const year = new Date().getFullYear();
     const prefix = `EVT-${year}`;
 
-    const totalForYear = await eventsRepo
-      .createQueryBuilder("event")
-      .where("event.eventNumber LIKE :prefix", {
-        prefix: `${prefix}-%`,
-      })
-      .getCount();
+    // Held until the transaction ends, so two contracts activated together
+    // never pick the same number. The highest one is used, not the count: a
+    // removed event would make the count repeat a number that exists.
+    await eventsRepo.query(
+      `SELECT pg_advisory_xact_lock(hashtext('tb_events.event_number'))`,
+    );
+    const [{ last }]: Array<{ last: number }> = await eventsRepo.query(
+      `
+        SELECT COALESCE(MAX(split_part(event_number, '-', 3)::int), 0) AS last
+        FROM tb_events
+        WHERE event_number ~ $1
+      `,
+      [`^${prefix}-[0-9]+$`],
+    );
 
-    const sequence = String(totalForYear + 1).padStart(5, "0");
+    const sequence = String(last + 1).padStart(5, "0");
     return `${prefix}-${sequence}`;
   }
 }
