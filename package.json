@@ -7,8 +7,8 @@
   "license": "UNLICENSED",
   "scripts": {
     "build": "nest build",
-    "format": "prettier --write \"src/**/*.ts\" \"test/**/*.ts\"",
-    "prepush:check": "npx prettier --write . && npm run lint -- --max-warnings 0",
+    "format": "prettier --write .",
+    "prepush:check": "prettier --check . && npm run lint:check",
     "prepare": "husky",
     "start:vercel": "node dist/vercel.js",
     "start": "node -r tsconfig-paths/register dist/main.js",
@@ -23,7 +23,8 @@
     "migration:revert:prod": "cross-env NODE_ENV=production ts-node -r tsconfig-paths/register ./node_modules/typeorm/cli.js migration:revert -d src/database/datasource.ts",
     "migration:run:beta": "cross-env NODE_ENV=beta ts-node -r tsconfig-paths/register ./node_modules/typeorm/cli.js migration:run -d src/database/datasource.ts",
     "migration:revert:beta": "cross-env NODE_ENV=beta ts-node -r tsconfig-paths/register ./node_modules/typeorm/cli.js migration:revert -d src/database/datasource.ts",
-    "lint": "eslint \"{src,apps,libs,test}/**/*.ts\" --fix",
+    "lint": "eslint \"{src,test,scripts}/**/*.ts\" serverless.ts --fix",
+    "lint:check": "eslint \"{src,test,scripts}/**/*.ts\" serverless.ts --max-warnings 0",
     "typecheck": "tsc --noEmit",
     "test": "jest",
     "test:watch": "jest --watch",
@@ -31,7 +32,9 @@
     "test:debug": "node --inspect-brk -r tsconfig-paths/register -r ts-node/register node_modules/.bin/jest --runInBand",
     "test:e2e": "jest --config ./test/jest-e2e.json",
     "webhook:local": "node scripts/webhook-send-local.js",
-    "prepr": "npm run lint && npx prettier --check . && npm run build && npm run test"
+    "schema:generate": "ts-node -r tsconfig-paths/register scripts/generate-schema.ts",
+    "schema:check": "npm run schema:generate && git diff --exit-code -- src/graphql/schema.gql",
+    "prepr": "prettier --check . && npm run lint:check && npm run typecheck && npm run build && npm run test && npm run schema:check"
   },
   "dependencies": {
     "@apollo/server": "^5.2.0",
