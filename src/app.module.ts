@@ -2,7 +2,6 @@
 import { Module } from "@nestjs/common";
 import { GraphQLModule } from "@nestjs/graphql";
 import { ApolloDriver, ApolloDriverConfig } from "@nestjs/apollo";
-import { join } from "path";
 
 // INTERCEPTORS
 import { formatGraphqlError } from "./common/exceptions/graphql-error.formatter";
@@ -16,7 +15,6 @@ import { ContractsModule } from "./modules/contracts/contracts.module";
 import { CompanyProfileModule } from "./modules/company-profile/company-profile.module";
 import { MailModule } from "./modules/mails/mail.module";
 import { AppConfigModule } from "./config/config.module";
-import { isDeployedEnv } from "./config/environment.util";
 import { DatabaseModule } from "./database/database.module";
 import { BudgetsModule } from "./modules/budgets/budgets.module";
 import { PdfGeneratorModule } from "./modules/pdf-generator/pdf-generator.module";
@@ -40,9 +38,9 @@ import { RateLimitGuard } from "./common/guards/rate-limit.guard";
     MailModule,
     GraphQLModule.forRoot<ApolloDriverConfig>({
       driver: ApolloDriver,
-      autoSchemaFile: isDeployedEnv()
-        ? true
-        : join(process.cwd(), "src/graphql/schema.gql"),
+      // In memory. src/graphql/schema.gql comes from `npm run schema:generate`.
+      autoSchemaFile: true,
+      sortSchema: true,
       playground: true,
       context: ({ req, res }) => ({ req, res }),
       formatError: formatGraphqlError,

@@ -1,27 +1,28 @@
 # ------------------------------------------------------
-# THIS FILE WAS AUTOMATICALLY GENERATED (DO NOT MODIFY)
+# GENERATED FILE (npm run schema:generate) — do not edit
 # ------------------------------------------------------
 
-type LogoutResponseDto {
-  success: Boolean!
-  message: String
-  code: String
-}
-
-type AuthUserDto {
+input AdminUpdateUserAccessInputDto {
+  group: UserGroup
   idUsers: String!
-  name: String!
-  email: String!
-  username: String!
-  group: UserGroup!
-  status: Boolean!
-  urlAvatar: String
+  pagePermissions: [PageAccessKey!]
+  status: Boolean
+  useGroupDefaults: Boolean
 }
 
-enum UserGroup {
-  USER
-  ADMIN
-  ADMIN_MASTER
+type AdminUpdateUserAccessMutationResponseDto {
+  code: String
+  data: AdminUpdateUserAccessResponseDto!
+  message: String
+  success: Boolean!
+}
+
+type AdminUpdateUserAccessResponseDto {
+  group: UserGroup!
+  idUsers: String!
+  inactivatedAt: DateTime
+  status: Boolean!
+  updatedAt: DateTime!
 }
 
 type AuthSessionResponseDto {
@@ -30,929 +31,14 @@ type AuthSessionResponseDto {
   user: AuthUserDto!
 }
 
-type VerifyPasswordRecoveryCodeResponseDto {
-  recoveryToken: String!
-  expiresAt: DateTime!
-}
-
-"""
-A date-time string at UTC, such as 2019-12-03T09:54:33Z, compliant with the date-time format.
-"""
-scalar DateTime
-
-type VerifyPasswordRecoveryCodeMutationResponseDto {
-  success: Boolean!
-  message: String
-  code: String
-  data: VerifyPasswordRecoveryCodeResponseDto!
-}
-
-type GroupDefaultDto {
+type AuthUserDto {
+  email: String!
   group: UserGroup!
-  defaultPermissions: [PageAccessKey!]!
-}
-
-enum PageAccessKey {
-  DASHBOARD
-  LEADS
-  BUDGETS
-  CONTRACTS
-  CLIENTS
-  EMPLOYEES
-  POSITIONS
-  SUPPLIES
-  USERS
-  EVENTS
-  PAYMENTS
-  PUBLIC_INTAKE
-}
-
-type PageAccessMetadataResponseDto {
-  allKeys: [PageAccessKey!]!
-  groupDefaults: [GroupDefaultDto!]!
-}
-
-type GetUserResponseDto {
   idUsers: String!
   name: String!
-  email: String!
-  username: String
-  urlAvatar: String
   status: Boolean!
-  group: UserGroup!
-  inactivatedAt: DateTime
-  mustChangePassword: Boolean
-  lastLoginAt: DateTime
-  failedLoginAttempts: Int
-  lockedUntil: DateTime
-  createdAt: DateTime!
-  updatedAt: DateTime!
-}
-
-type CreateUserResponseDto {
-  idUsers: String!
-  name: String!
-  email: String!
+  urlAvatar: String
   username: String!
-  group: UserGroup!
-  mustChangePassword: Boolean!
-  urlAvatar: String
-  status: Boolean!
-  createdAt: DateTime!
-}
-
-type CreateUserMutationResponseDto {
-  success: Boolean!
-  message: String
-  code: String
-  data: CreateUserResponseDto!
-}
-
-type GetUsersListResponseDto {
-  success: Boolean!
-  message: String
-  code: String
-  items: [GetUserResponseDto!]!
-  total: Int!
-  currentPage: Int!
-  limit: Int!
-  totalPages: Int!
-  hasNextPage: Boolean!
-}
-
-type UpdateUserResponseDto {
-  idUsers: String!
-  name: String!
-  email: String!
-  urlAvatar: String
-  status: Boolean!
-  updatedAt: DateTime!
-}
-
-type UpdateUserMutationResponseDto {
-  success: Boolean!
-  message: String
-  code: String
-  data: UpdateUserResponseDto!
-}
-
-type AdminUpdateUserAccessResponseDto {
-  idUsers: String!
-  group: UserGroup!
-  status: Boolean!
-  inactivatedAt: DateTime
-  updatedAt: DateTime!
-}
-
-type AdminUpdateUserAccessMutationResponseDto {
-  success: Boolean!
-  message: String
-  code: String
-  data: AdminUpdateUserAccessResponseDto!
-}
-
-type UnlockUserCredentialResponseDto {
-  idUsers: String!
-  updatedAt: DateTime!
-}
-
-type UnlockUserCredentialMutationResponseDto {
-  success: Boolean!
-  message: String
-  code: String
-  data: UnlockUserCredentialResponseDto!
-}
-
-type UserPagePermissionsResponseDto {
-  idUsers: String!
-  group: UserGroup!
-  effectivePermissions: [PageAccessKey!]!
-  defaultPermissions: [PageAccessKey!]!
-  useGroupDefaults: Boolean!
-  updatedAt: DateTime
-}
-
-type SetUserPagePermissionsMutationResponseDto {
-  success: Boolean!
-  message: String
-  code: String
-  data: UserPagePermissionsResponseDto!
-}
-
-type GetCustomersResponseDto {
-  idCustomers: String!
-  name: String!
-  document: String!
-  type: String!
-  email: String
-  phone: String
-  address: String
-  isActive: Boolean!
-  createdAt: String!
-  updatedAt: String!
-}
-
-type UpdateCustomersResponseDto {
-  idCustomers: String!
-  name: String!
-  document: String!
-  type: String!
-  email: String
-  phone: String
-  address: String
-  isActive: Boolean!
-  createdAt: String!
-  updatedAt: String!
-}
-
-type GetCustomersListResponseDto {
-  success: Boolean!
-  message: String
-  code: String
-  items: [GetCustomersResponseDto!]!
-  total: Int!
-  currentPage: Int!
-  limit: Int!
-  totalPages: Int!
-  hasNextPage: Boolean!
-}
-
-type CreateCustomersResponseDto {
-  idCustomers: String!
-  name: String!
-  document: String!
-  type: String!
-  email: String
-  phone: String
-  address: String
-  isActive: Boolean!
-  createdAt: String!
-  updatedAt: String!
-}
-
-type CreateCustomersMutationResponseDto {
-  success: Boolean!
-  message: String
-  code: String
-  data: CreateCustomersResponseDto!
-}
-
-type UpdateCustomersMutationResponseDto {
-  success: Boolean!
-  message: String
-  code: String
-  data: UpdateCustomersResponseDto!
-}
-
-type CreateEmployeesResponseDto {
-  idEmployees: String!
-  name: String!
-  gender: EmployeeGender
-  document: String
-  email: String
-  phone: String
-  idPositions: String!
-  position: String!
-  isActive: Boolean!
-  createdAt: String!
-  updatedAt: String!
-}
-
-enum EmployeeGender {
-  MALE
-  FEMALE
-}
-
-type GetEmployeesResponseDto {
-  idEmployees: String!
-  name: String!
-  gender: EmployeeGender
-  document: String
-  email: String
-  phone: String
-  idPositions: String!
-  position: String!
-  isActive: Boolean!
-  createdAt: String!
-  updatedAt: String!
-}
-
-type UpdateEmployeesResponseDto {
-  idEmployees: String!
-  name: String!
-  gender: EmployeeGender
-  document: String
-  email: String
-  phone: String
-  idPositions: String!
-  position: String!
-  isActive: Boolean!
-  createdAt: String!
-  updatedAt: String!
-}
-
-type CreateEmployeesMutationResponseDto {
-  success: Boolean!
-  message: String
-  code: String
-  data: CreateEmployeesResponseDto!
-}
-
-type GetEmployeesListResponseDto {
-  success: Boolean!
-  message: String
-  code: String
-  items: [GetEmployeesResponseDto!]!
-  total: Int!
-  currentPage: Int!
-  limit: Int!
-  totalPages: Int!
-  hasNextPage: Boolean!
-}
-
-type UpdateEmployeesMutationResponseDto {
-  success: Boolean!
-  message: String
-  code: String
-  data: UpdateEmployeesResponseDto!
-}
-
-type CreateLeadsResponseDto {
-  idLeads: String!
-  name: String!
-  email: String
-  phone: String
-  document: String
-  legalName: String
-  address: String
-  addressStreet: String
-  addressNumber: String
-  addressComplement: String
-  addressNeighborhood: String
-  addressCity: String
-  addressState: String
-  addressZipCode: String
-  source: LeadSource
-  notes: String
-  status: LeadStatus!
-  isActive: Boolean!
-  createdAt: String!
-  updatedAt: String!
-}
-
-enum LeadSource {
-  INSTAGRAM
-  REFERRAL
-  WEBSITE
-  WHATSAPP
-  EVENT
-  PUBLIC_FORM
-  OTHER
-}
-
-enum LeadStatus {
-  NEW
-  QUALIFIED
-  WON
-  LOST
-}
-
-type GetLeadsResponseDto {
-  idLeads: String!
-  name: String!
-  email: String
-  phone: String
-  document: String
-  legalName: String
-  address: String
-  addressStreet: String
-  addressNumber: String
-  addressComplement: String
-  addressNeighborhood: String
-  addressCity: String
-  addressState: String
-  addressZipCode: String
-  source: LeadSource
-  notes: String
-  status: LeadStatus!
-  isActive: Boolean!
-  createdAt: String!
-  updatedAt: String!
-}
-
-type UpdateLeadsResponseDto {
-  idLeads: String!
-  name: String!
-  email: String
-  phone: String
-  document: String
-  legalName: String
-  address: String
-  addressStreet: String
-  addressNumber: String
-  addressComplement: String
-  addressNeighborhood: String
-  addressCity: String
-  addressState: String
-  addressZipCode: String
-  source: LeadSource
-  notes: String
-  status: LeadStatus!
-  isActive: Boolean!
-  createdAt: String!
-  updatedAt: String!
-}
-
-type CreateLeadsMutationResponseDto {
-  success: Boolean!
-  message: String
-  code: String
-  data: CreateLeadsResponseDto!
-}
-
-type GetLeadsListResponseDto {
-  success: Boolean!
-  message: String
-  code: String
-  items: [GetLeadsResponseDto!]!
-  total: Int!
-  currentPage: Int!
-  limit: Int!
-  totalPages: Int!
-  hasNextPage: Boolean!
-}
-
-type UpdateLeadsMutationResponseDto {
-  success: Boolean!
-  message: String
-  code: String
-  data: UpdateLeadsResponseDto!
-}
-
-type GetCompanyProfileResponseDto {
-  idCompanyProfile: String!
-  legalName: String!
-  tradeName: String!
-  document: String!
-  stateRegistration: String
-  municipalRegistration: String
-  email: String
-  phone: String
-  address: String
-  addressCity: String
-  addressState: String
-  addressZipCode: String
-  representativeName: String
-  representativeRole: String
-  representativeDocument: String
-  pixKey: String
-  pixKeyType: String
-  issueCity: String
-  website: String
-  createdAt: String!
-  updatedAt: String!
-}
-
-type UpdateCompanyProfileResponseDto {
-  idCompanyProfile: String!
-  legalName: String!
-  tradeName: String!
-  document: String!
-  stateRegistration: String
-  municipalRegistration: String
-  email: String
-  phone: String
-  address: String
-  addressCity: String
-  addressState: String
-  addressZipCode: String
-  representativeName: String
-  representativeRole: String
-  representativeDocument: String
-  pixKey: String
-  pixKeyType: String
-  issueCity: String
-  website: String
-  createdAt: String!
-  updatedAt: String!
-}
-
-type GetCompanyProfileQueryResponseDto {
-  success: Boolean!
-  message: String
-  code: String
-  data: GetCompanyProfileResponseDto!
-}
-
-type UpdateCompanyProfileMutationResponseDto {
-  success: Boolean!
-  message: String
-  code: String
-  data: UpdateCompanyProfileResponseDto!
-}
-
-type SuccessResponseDto {
-  success: Boolean!
-  message: String
-  code: String
-}
-
-type SignatureRequestResponseDto {
-  requestId: String!
-  status: SignatureStatus!
-  providerRawStatus: String!
-  signatureUrl: String
-  completedAt: String
-}
-
-enum SignatureStatus {
-  DRAFT
-  PENDING
-  SIGNED
-  REJECTED
-  CANCELLED
-  EXPIRED
-  UNKNOWN
-}
-
-type CreateSignatureRequestMutationResponseDto {
-  success: Boolean!
-  message: String
-  code: String
-  data: SignatureRequestResponseDto!
-}
-
-type GetSignatureStatusMutationResponseDto {
-  success: Boolean!
-  message: String
-  code: String
-  data: SignatureRequestResponseDto!
-}
-
-type GetSignaturesResponseDto {
-  idSignatures: String!
-  idContracts: String!
-  contractNumber: String
-  contractStatus: String
-  provider: String!
-  envelopeId: String!
-  status: SignatureStatus!
-  signedByName: String
-  signedByEmail: String
-  signedByDocument: String
-  signerIp: String
-  signerType: String
-  signedAt: String
-  signatureUrl: String
-  createdAt: String!
-  updatedAt: String!
-}
-
-type GetSignaturesListResponseDto {
-  success: Boolean!
-  message: String
-  code: String
-  items: [GetSignaturesResponseDto!]!
-  total: Int!
-  currentPage: Int!
-  limit: Int!
-  totalPages: Int!
-  hasNextPage: Boolean!
-}
-
-type PaymentItemResponseDto {
-  idPaymentItems: String!
-  idPayments: String!
-  origin: String!
-  status: String!
-  plannedAmount: Float!
-  paidAmount: Float
-  paymentDate: String
-  dueDate: String
-  proofUrl: String
-  notes: String
-  sortOrder: Int!
-  createdAt: String!
-  updatedAt: String!
-}
-
-type CreatePaymentResponseDto {
-  idPayments: String!
-  idUsers: String!
-  idLeads: String
-  idBudgets: String
-  idContracts: String
-  idEvents: String
-  idEmployees: String
-  origin: String!
-  status: String!
-  plannedAmount: Float!
-  paidAmount: Float
-  paymentDate: String
-  dueDate: String
-  proofUrl: String
-  notes: String
-  paymentItems: [PaymentItemResponseDto!]
-  createdAt: String!
-  updatedAt: String!
-}
-
-type GetEventAssignmentResponseDto {
-  idEventAssignments: String!
-  idBudgetItems: String!
-  idEmployees: String
-  allocationIndex: Float!
-  employeePayment: Float!
-  overtimeHourlyPayment: Float!
-  isActive: Boolean!
-  budgetItemDescription: String
-  budgetItemQuantity: Float
-  eventDateIndex: Int!
-  employeeName: String
-  createdAt: String!
-  updatedAt: String!
-}
-
-type GetEventServiceLineResponseDto {
-  idBudgetItems: String!
-  serviceDescription: String!
-  quantity: Float!
-  unitPrice: Float!
-  totalPrice: Float!
-  sortOrder: Float!
-  eventDateIndex: Int!
-}
-
-type GetEventExtraExpenseResponseDto {
-  category: EventExtraExpenseCategory!
-  amount: Float!
-}
-
-enum EventExtraExpenseCategory {
-  FOOD
-  TRANSPORT
-  FUEL
-  PARKING
-  TOLL
-  SUPPLIES
-  OTHER
-}
-
-type GetEventsResponseDto {
-  idEvents: String!
-  eventNumber: String
-  idContracts: String!
-  idBudgets: String!
-  idLeads: String
-  idCustomers: String
-  status: EventStatus!
-  notes: String
-  contractNumber: String
-  budgetNumber: String
-  customerName: String
-  leadName: String
-  eventDates: [String!]!
-  eventLocation: String
-  eventArrivalTimes: [String!]!
-  eventDepartureTimes: [String!]!
-  eventLocationPerDay: [String!]!
-  guestCountPerDay: [Int!]!
-  durationHoursPerDay: [Int!]!
-  displacementFee: Float!
-  discountTotal: Float!
-  overtimeMinutes: Int!
-  overtimeHourlyRate: Float!
-  overtimeAmount: Float!
-  overtimeCost: Float!
-  extraExpenses: [GetEventExtraExpenseResponseDto!]!
-  extraExpensesTotal: Float!
-  serviceBreakdown: [GetEventServiceLineResponseDto!]!
-  totalRevenue: Float!
-  totalCost: Float!
-  companyReceivable: Float!
-  assignments: [GetEventAssignmentResponseDto!]!
-  createdAt: String!
-  updatedAt: String!
-}
-
-enum EventStatus {
-  SCHEDULED
-  IN_PROGRESS
-  COMPLETED
-  CANCELED
-}
-
-type UpdateEventAssignmentResponseDto {
-  idEventAssignments: String!
-  idEvents: String!
-  idBudgetItems: String!
-  idEmployees: String
-  allocationIndex: Float!
-  employeePayment: Float!
-  overtimeHourlyPayment: Float!
-  isActive: Boolean!
-  employeeName: String
-  budgetItemDescription: String
-  updatedAt: String!
-}
-
-type UpdateEventsResponseDto {
-  idEvents: String!
-  status: EventStatus!
-  overtimeMinutes: Int!
-  overtimeHourlyRate: Float!
-  extraExpenses: [GetEventExtraExpenseResponseDto!]!
-  updatedAt: String!
-}
-
-type GetEventsListResponseDto {
-  success: Boolean!
-  message: String
-  code: String
-  items: [GetEventsResponseDto!]!
-  total: Int!
-  currentPage: Int!
-  limit: Int!
-  totalPages: Int!
-  hasNextPage: Boolean!
-}
-
-type UpdateEventAssignmentMutationResponseDto {
-  success: Boolean!
-  message: String
-  code: String
-  data: UpdateEventAssignmentResponseDto!
-}
-
-type UpdateEventsMutationResponseDto {
-  success: Boolean!
-  message: String
-  code: String
-  data: UpdateEventsResponseDto!
-}
-
-type UpdatePaymentResponseDto {
-  idPayments: String!
-  idUsers: String!
-  idLeads: String
-  idBudgets: String
-  idContracts: String
-  idEvents: String
-  idEmployees: String
-  origin: String!
-  status: String!
-  plannedAmount: Float!
-  paidAmount: Float
-  paymentDate: String
-  dueDate: String
-  proofUrl: String
-  notes: String
-  paymentItems: [PaymentItemResponseDto!]
-  createdAt: String!
-  updatedAt: String!
-}
-
-type GetPaymentResponseDto {
-  idPayments: String!
-  idUsers: String!
-  idLeads: String
-  idBudgets: String
-  idContracts: String
-  idEvents: String
-  idEmployees: String
-  origin: String!
-  status: String!
-  plannedAmount: Float!
-  paidAmount: Float
-  paymentDate: String
-  dueDate: String
-  proofUrl: String
-  notes: String
-  paymentItems: [PaymentItemResponseDto!]
-  createdAt: String!
-  updatedAt: String!
-}
-
-type GetPaymentsListResponseDto {
-  success: Boolean!
-  message: String
-  code: String
-  items: [GetPaymentResponseDto!]!
-  total: Int!
-  currentPage: Int!
-  limit: Int!
-  totalPages: Int!
-  hasNextPage: Boolean!
-}
-
-type ContractPartyObjectType {
-  legalName: String
-  tradeName: String
-  document: String
-  stateRegistration: String
-  municipalRegistration: String
-  email: String
-  phone: String
-  address: String
-  addressCity: String
-  addressState: String
-  addressZipCode: String
-  representativeName: String
-  representativeRole: String
-  representativeDocument: String
-  pixKey: String
-  pixKeyType: String
-  issueCity: String
-}
-
-type CreateContractsResponseDto {
-  idContracts: String!
-  idBudgets: String!
-  idLeads: String
-  idCustomers: String
-  budgetNumber: String!
-  contractNumber: String!
-  status: ContractStatus!
-  issueDate: String!
-  validUntil: String
-  effectiveDate: String
-  expiresAt: String
-  body: String
-  templateVersion: Int!
-  retentionUntil: String
-  sentVia: String
-  sentAt: String
-  notes: String
-  contractor: ContractPartyObjectType
-  createdAt: String!
-  updatedAt: String!
-}
-
-enum ContractStatus {
-  DRAFT
-  GENERATED
-  PENDING_SIGNATURE
-  SIGNED
-  CLOSED_WITHOUT_SIGNATURE
-  REJECTED
-  EXPIRED
-  CANCELED
-}
-
-type GetContractsResponseDto {
-  idContracts: String!
-  idBudgets: String!
-  idLeads: String
-  idCustomers: String
-  budgetNumber: String!
-  contractNumber: String!
-  status: ContractStatus!
-  issueDate: String!
-  validUntil: String
-  effectiveDate: String
-  expiresAt: String
-  body: String
-  templateVersion: Int!
-  retentionUntil: String
-  sentVia: String
-  sentAt: String
-  notes: String
-  contractor: ContractPartyObjectType
-  createdAt: String!
-  updatedAt: String!
-}
-
-type UpdateContractsResponseDto {
-  idContracts: String!
-  idBudgets: String!
-  idLeads: String
-  idCustomers: String
-  budgetNumber: String!
-  contractNumber: String!
-  status: ContractStatus!
-  issueDate: String!
-  validUntil: String
-  effectiveDate: String
-  expiresAt: String
-  body: String
-  templateVersion: Int!
-  retentionUntil: String
-  signatureProvider: String
-  signatureEnvelopeId: String
-  signatureStatus: String
-  signedByName: String
-  signedByDocument: String
-  signedByEmail: String
-  signerIp: String
-  signerUserAgent: String
-  signedAt: String
-  consentAt: String
-  sentVia: String
-  sentAt: String
-  notes: String
-  contractor: ContractPartyObjectType
-  createdAt: String!
-  updatedAt: String!
-}
-
-type CreateContractsMutationResponseDto {
-  success: Boolean!
-  message: String
-  code: String
-  data: CreateContractsResponseDto!
-}
-
-type GetContractsListResponseDto {
-  success: Boolean!
-  message: String
-  code: String
-  items: [GetContractsResponseDto!]!
-  total: Int!
-  currentPage: Int!
-  limit: Int!
-  totalPages: Int!
-  hasNextPage: Boolean!
-}
-
-type UpdateContractsMutationResponseDto {
-  success: Boolean!
-  message: String
-  code: String
-  data: UpdateContractsResponseDto!
-}
-
-type GenerateContractPreviewResponseDto {
-  fileName: String!
-  mimeType: String!
-  base64Content: String!
-  snapshotHash: String!
-}
-
-type GenerateContractPreviewMutationResponseDto {
-  success: Boolean!
-  message: String
-  code: String
-  data: GenerateContractPreviewResponseDto!
-}
-
-type CreateBudgetItemResponseDto {
-  idBudgetItems: String!
-  itemType: BudgetItemType!
-  idPositions: String
-  position: String
-  idSupplies: String
-  supply: String
-  unit: String
-  description: String!
-  quantity: Float!
-  unitPrice: Float!
-  totalPrice: Float!
-  notes: String
-  sortOrder: Float!
-  eventDateIndex: Int!
-  serviceGender: String
-  createdAt: String!
-  updatedAt: String!
 }
 
 enum BudgetItemType {
@@ -960,607 +46,18 @@ enum BudgetItemType {
   SUPPLY
 }
 
-type CreateBudgetsResponseDto {
-  idBudgets: String!
-  idLeads: String
-  budgetNumber: String!
-  status: BudgetStatus!
-  issueDate: String!
-  validUntil: String!
-  eventDates: [String!]!
-  eventArrivalTimes: [String!]!
-  eventDepartureTimes: [String!]!
-  eventLocation: [String!]!
-  guestCount: [Int!]!
-  durationHours: [Int!]!
-  paymentMethod: String
-  advancePercentage: Float
-  discountPercentage: [Float!]!
-  discountType: [String!]!
-  discountAmount: [Float!]!
-  displacementFee: [Float!]!
-  subtotal: Float!
-  totalAmount: Float!
-  sentVia: String
-  sentAt: String
-  items: [CreateBudgetItemResponseDto!]
-  createdAt: String!
-  updatedAt: String!
-}
-
 enum BudgetStatus {
-  DRAFT
-  GENERATED
-  SENT
   APPROVED
-  REJECTED
-  EXPIRED
   CANCELED
-}
-
-type GetBudgetItemResponseDto {
-  idBudgetItems: String!
-  itemType: BudgetItemType!
-  idPositions: String
-  position: String
-  idSupplies: String
-  supply: String
-  unit: String
-  description: String!
-  quantity: Float!
-  unitPrice: Float!
-  totalPrice: Float!
-  notes: String
-  sortOrder: Float!
-  eventDateIndex: Int!
-  serviceGender: String
-  createdAt: String!
-  updatedAt: String!
-}
-
-type GetBudgetsResponseDto {
-  idBudgets: String!
-  idLeads: String
-  budgetNumber: String!
-  status: BudgetStatus!
-  issueDate: String!
-  validUntil: String!
-  eventDates: [String!]!
-  eventArrivalTimes: [String!]!
-  eventDepartureTimes: [String!]!
-  eventLocation: [String!]!
-  guestCount: [Int!]!
-  durationHours: [Int!]!
-  paymentMethod: String
-  advancePercentage: Float
-  discountPercentage: [Float!]!
-  discountType: [String!]!
-  discountAmount: [Float!]!
-  displacementFee: [Float!]!
-  subtotal: Float!
-  totalAmount: Float!
-  sentVia: String
-  sentAt: String
-  items: [GetBudgetItemResponseDto!]
-  createdAt: String!
-  updatedAt: String!
-}
-
-type UpdateBudgetItemResponseDto {
-  idBudgetItems: String!
-  itemType: BudgetItemType!
-  idPositions: String
-  position: String
-  idSupplies: String
-  supply: String
-  unit: String
-  description: String!
-  quantity: Float!
-  unitPrice: Float!
-  totalPrice: Float!
-  notes: String
-  sortOrder: Float!
-  eventDateIndex: Int!
-  serviceGender: String
-  createdAt: String!
-  updatedAt: String!
-}
-
-type UpdateBudgetsResponseDto {
-  idBudgets: String!
-  idLeads: String
-  budgetNumber: String!
-  status: BudgetStatus!
-  issueDate: String!
-  validUntil: String!
-  eventDates: [String!]!
-  eventArrivalTimes: [String!]!
-  eventDepartureTimes: [String!]!
-  eventLocation: [String!]!
-  guestCount: [Int!]!
-  durationHours: [Int!]!
-  paymentMethod: String
-  advancePercentage: Float
-  discountPercentage: [Float!]!
-  discountType: [String!]!
-  discountAmount: [Float!]!
-  displacementFee: [Float!]!
-  subtotal: Float!
-  totalAmount: Float!
-  sentVia: String
-  sentAt: String
-  items: [UpdateBudgetItemResponseDto!]
-  createdAt: String!
-  updatedAt: String!
-}
-
-type CreateBudgetsMutationResponseDto {
-  success: Boolean!
-  message: String
-  code: String
-  data: CreateBudgetsResponseDto!
-}
-
-type GetBudgetsListResponseDto {
-  success: Boolean!
-  message: String
-  code: String
-  items: [GetBudgetsResponseDto!]!
-  total: Int!
-  currentPage: Int!
-  limit: Int!
-  totalPages: Int!
-  hasNextPage: Boolean!
-}
-
-type UpdateBudgetsMutationResponseDto {
-  success: Boolean!
-  message: String
-  code: String
-  data: UpdateBudgetsResponseDto!
-}
-
-type GenerateBudgetPreviewResponseDto {
-  fileName: String!
-  mimeType: String!
-  base64Content: String!
-  snapshotHash: String!
-}
-
-type GenerateBudgetPreviewMutationResponseDto {
-  success: Boolean!
-  message: String
-  code: String
-  data: GenerateBudgetPreviewResponseDto!
-}
-
-type CreatePositionsResponseDto {
-  idPositions: String!
-  name: String!
-  isActive: Boolean!
-  createdAt: String!
-  updatedAt: String!
-}
-
-type GetPositionsResponseDto {
-  idPositions: String!
-  name: String!
-  isActive: Boolean!
-  createdAt: String!
-  updatedAt: String!
-}
-
-type UpdatePositionsResponseDto {
-  idPositions: String!
-  name: String!
-  isActive: Boolean!
-  createdAt: String!
-  updatedAt: String!
-}
-
-type CreatePositionsMutationResponseDto {
-  success: Boolean!
-  message: String
-  code: String
-  data: CreatePositionsResponseDto!
-}
-
-type GetPositionsListResponseDto {
-  success: Boolean!
-  message: String
-  code: String
-  items: [GetPositionsResponseDto!]!
-  total: Int!
-  currentPage: Int!
-  limit: Int!
-  totalPages: Int!
-  hasNextPage: Boolean!
-}
-
-type UpdatePositionsMutationResponseDto {
-  success: Boolean!
-  message: String
-  code: String
-  data: UpdatePositionsResponseDto!
-}
-
-type CreateSuppliesResponseDto {
-  idSupplies: String!
-  name: String!
-  defaultUnit: String
-  suggestedUnitPrice: Float
-  isActive: Boolean!
-  createdAt: String!
-  updatedAt: String!
-}
-
-type GetSuppliesResponseDto {
-  idSupplies: String!
-  name: String!
-  defaultUnit: String
-  suggestedUnitPrice: Float
-  isActive: Boolean!
-  createdAt: String!
-  updatedAt: String!
-}
-
-type UpdateSuppliesResponseDto {
-  idSupplies: String!
-  name: String!
-  defaultUnit: String
-  suggestedUnitPrice: Float
-  isActive: Boolean!
-  createdAt: String!
-  updatedAt: String!
-}
-
-type CreateSuppliesMutationResponseDto {
-  success: Boolean!
-  message: String
-  code: String
-  data: CreateSuppliesResponseDto!
-}
-
-type GetSuppliesListResponseDto {
-  success: Boolean!
-  message: String
-  code: String
-  items: [GetSuppliesResponseDto!]!
-  total: Int!
-  currentPage: Int!
-  limit: Int!
-  totalPages: Int!
-  hasNextPage: Boolean!
-}
-
-type UpdateSuppliesMutationResponseDto {
-  success: Boolean!
-  message: String
-  code: String
-  data: UpdateSuppliesResponseDto!
-}
-
-type GetPublicIntakeCodesResponseDto {
-  idPublicIntakeCodes: String!
-  code: String!
-  status: PublicIntakeCodeStatus!
-  expiresAt: String!
-  resultingLeadId: String
-  resultingBudgetId: String
-  createdAt: String!
-}
-
-enum PublicIntakeCodeStatus {
-  PENDING
-  VERIFIED
-  SUBMITTED
+  DRAFT
   EXPIRED
-  INVALIDATED
+  GENERATED
+  REJECTED
+  SENT
 }
 
-type GeneratePublicIntakeCodeResponseDto {
-  code: String!
-  expiresAt: String!
-}
-
-type GeneratePublicIntakeCodeMutationResponseDto {
-  success: Boolean!
-  message: String
-  code: String
-  data: GeneratePublicIntakeCodeResponseDto!
-}
-
-type PublicIntakeSupplyDto {
-  idSupplies: String!
-  name: String!
-  defaultUnit: String
-}
-
-type VerifyPublicIntakeCodeResponseDto {
-  formToken: String!
-  expiresAt: String!
-  supplies: [PublicIntakeSupplyDto!]!
-}
-
-type VerifyPublicIntakeCodeMutationResponseDto {
-  success: Boolean!
-  message: String
-  code: String
-  data: VerifyPublicIntakeCodeResponseDto!
-}
-
-type SubmitPublicIntakeResponseDto {
-  idLeads: String!
-  idBudgets: String!
-}
-
-type SubmitPublicIntakeMutationResponseDto {
-  success: Boolean!
-  message: String
-  code: String
-  data: SubmitPublicIntakeResponseDto!
-}
-
-type GetPublicIntakeCodesListResponseDto {
-  success: Boolean!
-  message: String
-  code: String
-  items: [GetPublicIntakeCodesResponseDto!]!
-  total: Int!
-  currentPage: Int!
-  limit: Int!
-  totalPages: Int!
-  hasNextPage: Boolean!
-}
-
-type Query {
-  getPageAccessMetadata: PageAccessMetadataResponseDto!
-  getUsers(input: GetUsersInputDto): GetUsersListResponseDto!
-  getUser(input: GetUserInputDto!): GetUserResponseDto!
-  me: GetUserResponseDto!
-  getUserPagePermissions(
-    input: GetUserPagePermissionsInputDto!
-  ): UserPagePermissionsResponseDto!
-  getMyPagePermissions: UserPagePermissionsResponseDto!
-  getCustomers(input: GetCustomersInputDto): GetCustomersListResponseDto!
-  getEmployees(input: GetEmployeesInputDto): GetEmployeesListResponseDto!
-  getLeads(input: GetLeadsInputDto): GetLeadsListResponseDto!
-  getContracts(input: GetContractsInputDto): GetContractsListResponseDto!
-  getCompanyProfile: GetCompanyProfileQueryResponseDto!
-  getSignatures(input: GetSignaturesInputDto): GetSignaturesListResponseDto!
-  getEvents(input: GetEventsInputDto): GetEventsListResponseDto!
-  getPayments(input: GetPaymentsInputDto): GetPaymentsListResponseDto!
-  getPayment(idPayments: String!): GetPaymentResponseDto!
-  getPaymentsByBudget(idBudgets: String!): [GetPaymentResponseDto!]!
-  getPaymentsByContract(idContracts: String!): [GetPaymentResponseDto!]!
-  getPaymentsByLead(idLeads: String!): [GetPaymentResponseDto!]!
-  getPaymentsByEvent(idEvents: String!): [GetPaymentResponseDto!]!
-  getBudgets(input: GetBudgetsInputDto): GetBudgetsListResponseDto!
-  getPositions(input: GetPositionsInputDto): GetPositionsListResponseDto!
-  getSupplies(input: GetSuppliesInputDto): GetSuppliesListResponseDto!
-  getPublicIntakeCodes(
-    input: GetPublicIntakeCodesInputDto
-  ): GetPublicIntakeCodesListResponseDto!
-}
-
-input GetUsersInputDto {
-  page: Int = 1
-  limit: Int = 10
-  idUsers: String
-}
-
-input GetUserInputDto {
-  idUsers: String
-  email: String
-}
-
-input GetUserPagePermissionsInputDto {
-  idUsers: String!
-}
-
-input GetCustomersInputDto {
-  page: Int = 1
-  limit: Int = 10
-  idCustomers: String
-  startDate: String
-  endDate: String
-}
-
-input GetEmployeesInputDto {
-  page: Int = 1
-  limit: Int = 10
-  idEmployees: String
-  startDate: String
-  endDate: String
-}
-
-input GetLeadsInputDto {
-  page: Int = 1
-  limit: Int = 10
-  idLeads: String
-  status: LeadStatus
-  startDate: String
-  endDate: String
-}
-
-input GetContractsInputDto {
-  page: Int = 1
-  limit: Int = 10
-  idContracts: String
-  idBudgets: String
-  status: ContractStatus
-  startDate: String
-  endDate: String
-}
-
-input GetSignaturesInputDto {
-  page: Int = 1
-  limit: Int = 10
-  idContracts: String
-  status: SignatureStatus
-}
-
-input GetEventsInputDto {
-  page: Int = 1
-  limit: Int = 10
-  idEvents: String
-  idContracts: String
-  status: EventStatus
-  startDate: String
-  endDate: String
-}
-
-input GetPaymentsInputDto {
-  page: Int = 1
-  limit: Int = 10
-  status: String
-  idPayments: String
-  idBudgets: String
-  idContracts: String
-  idEvents: String
-  idLeads: String
-  startDate: String
-  endDate: String
-}
-
-input GetBudgetsInputDto {
-  page: Int = 1
-  limit: Int = 10
-  idBudgets: String
-  idLeads: String
-  status: BudgetStatus
-  startDate: String
-  endDate: String
-}
-
-input GetPositionsInputDto {
-  page: Int = 1
-  limit: Int = 10
-  idPositions: String
-  search: String
-  isActive: Boolean
-}
-
-input GetSuppliesInputDto {
-  page: Int = 1
-  limit: Int = 10
-  idSupplies: String
-  search: String
-  isActive: Boolean
-}
-
-input GetPublicIntakeCodesInputDto {
-  page: Int = 1
-  limit: Int = 10
-}
-
-type Mutation {
-  login(input: LoginInputDto!): AuthSessionResponseDto!
-  refreshAuthSession: AuthSessionResponseDto!
-  logout: LogoutResponseDto!
-  changeMyPassword(input: ChangePasswordInputDto!): LogoutResponseDto!
-  requestPasswordRecovery(
-    input: RequestPasswordRecoveryInputDto!
-  ): LogoutResponseDto!
-  verifyPasswordRecoveryCode(
-    input: VerifyPasswordRecoveryCodeInputDto!
-  ): VerifyPasswordRecoveryCodeMutationResponseDto!
-  resetPasswordWithRecovery(
-    input: ResetPasswordWithRecoveryInputDto!
-  ): LogoutResponseDto!
-  createUser(input: CreateUserInputDto!): CreateUserMutationResponseDto!
-  updateUser(input: UpdateUserInputDto!): UpdateUserMutationResponseDto!
-  adminUpdateUserAccess(
-    input: AdminUpdateUserAccessInputDto!
-  ): AdminUpdateUserAccessMutationResponseDto!
-  setUserPagePermissions(
-    input: SetUserPagePermissionsInputDto!
-  ): SetUserPagePermissionsMutationResponseDto!
-  unlockUserCredential(
-    input: UnlockUserCredentialInputDto!
-  ): UnlockUserCredentialMutationResponseDto!
-  createCustomers(
-    input: CreateCustomersInputDto!
-  ): CreateCustomersMutationResponseDto!
-  updateCustomers(
-    input: UpdateCustomersInputDto!
-  ): UpdateCustomersMutationResponseDto!
-  createEmployees(
-    input: CreateEmployeesInputDto!
-  ): CreateEmployeesMutationResponseDto!
-  updateEmployees(
-    input: UpdateEmployeesInputDto!
-  ): UpdateEmployeesMutationResponseDto!
-  createLeads(input: CreateLeadsInputDto!): CreateLeadsMutationResponseDto!
-  updateLeads(input: UpdateLeadsInputDto!): UpdateLeadsMutationResponseDto!
-  createContracts(
-    input: CreateContractsInputDto!
-  ): CreateContractsMutationResponseDto!
-  updateContracts(
-    input: UpdateContractsInputDto!
-  ): UpdateContractsMutationResponseDto!
-  generateContractPreviewPdf(
-    input: GenerateContractPreviewInputDto!
-  ): GenerateContractPreviewMutationResponseDto!
-  sendContractEmail(input: SendContractEmailInputDto!): SuccessResponseDto!
-  sendContractSignatureRequest(
-    input: SendContractSignatureRequestInputDto!
-  ): SuccessResponseDto!
-  closeContractWithoutSignature(
-    input: CloseContractWithoutSignatureInputDto!
-  ): SuccessResponseDto!
-  updateCompanyProfile(
-    input: UpdateCompanyProfileInputDto!
-  ): UpdateCompanyProfileMutationResponseDto!
-  createSignatureRequest(
-    input: CreateSignatureRequestInputDto!
-  ): CreateSignatureRequestMutationResponseDto!
-  getSignatureStatus(
-    input: GetSignatureStatusInputDto!
-  ): GetSignatureStatusMutationResponseDto!
-  cancelSignatureRequest(
-    input: CancelSignatureRequestInputDto!
-  ): SuccessResponseDto!
-  updateEvents(input: UpdateEventsInputDto!): UpdateEventsMutationResponseDto!
-  updateEventAssignment(
-    input: UpdateEventAssignmentInputDto!
-  ): UpdateEventAssignmentMutationResponseDto!
-  createPayment(input: CreatePaymentInputDto!): CreatePaymentResponseDto!
-  updatePayment(input: UpdatePaymentInputDto!): UpdatePaymentResponseDto!
-  createBudgets(
-    input: CreateBudgetsInputDto!
-  ): CreateBudgetsMutationResponseDto!
-  updateBudgets(
-    input: UpdateBudgetsInputDto!
-  ): UpdateBudgetsMutationResponseDto!
-  generateBudgetPreviewPdf(
-    input: GenerateBudgetPreviewInputDto!
-  ): GenerateBudgetPreviewMutationResponseDto!
-  sendBudgetEmail(input: SendBudgetEmailInputDto!): SuccessResponseDto!
-  createPositions(
-    input: CreatePositionsInputDto!
-  ): CreatePositionsMutationResponseDto!
-  updatePositions(
-    input: UpdatePositionsInputDto!
-  ): UpdatePositionsMutationResponseDto!
-  createSupplies(
-    input: CreateSuppliesInputDto!
-  ): CreateSuppliesMutationResponseDto!
-  updateSupplies(
-    input: UpdateSuppliesInputDto!
-  ): UpdateSuppliesMutationResponseDto!
-  generatePublicIntakeCode: GeneratePublicIntakeCodeMutationResponseDto!
-  verifyPublicIntakeCode(
-    input: VerifyPublicIntakeCodeInputDto!
-  ): VerifyPublicIntakeCodeMutationResponseDto!
-  submitPublicIntake(
-    input: SubmitPublicIntakeInputDto!
-  ): SubmitPublicIntakeMutationResponseDto!
-}
-
-input LoginInputDto {
-  username: String!
-  password: String!
+input CancelSignatureRequestInputDto {
+  requestId: String!
 }
 
 input ChangePasswordInputDto {
@@ -1568,182 +65,1256 @@ input ChangePasswordInputDto {
   newPassword: String!
 }
 
-input RequestPasswordRecoveryInputDto {
-  email: String!
-}
-
-input VerifyPasswordRecoveryCodeInputDto {
-  email: String!
-  code: String!
-}
-
-input ResetPasswordWithRecoveryInputDto {
-  recoveryToken: String!
-  newPassword: String!
-}
-
-input CreateUserInputDto {
-  name: String!
-  email: String!
-  username: String!
-  group: UserGroup! = USER
-  urlAvatar: String
-  pagePermissions: [PageAccessKey!]
-}
-
-input UpdateUserInputDto {
-  idUsers: String
-  name: String
-  urlAvatar: String
-  status: Boolean
-}
-
-input AdminUpdateUserAccessInputDto {
-  idUsers: String!
-  group: UserGroup
-  status: Boolean
-  pagePermissions: [PageAccessKey!]
-  useGroupDefaults: Boolean
-}
-
-input SetUserPagePermissionsInputDto {
-  idUsers: String!
-  useGroupDefaults: Boolean!
-  pagePermissions: [PageAccessKey!]
-}
-
-input UnlockUserCredentialInputDto {
-  idUsers: String!
-}
-
-input CreateCustomersInputDto {
-  name: String!
-  document: String!
-  type: String!
-  email: String
-  phone: String
-  address: String
-  isActive: Boolean! = true
-}
-
-input UpdateCustomersInputDto {
-  idCustomers: String!
-  name: String
-  document: String
-  type: String
-  email: String
-  phone: String
-  address: String
-  isActive: Boolean
-}
-
-input CreateEmployeesInputDto {
-  name: String!
-  document: String
-  email: String
-  phone: String
-  gender: EmployeeGender!
-  idPositions: String!
-  isActive: Boolean! = true
-}
-
-input UpdateEmployeesInputDto {
-  idEmployees: String!
-  name: String
-  document: String
-  email: String
-  phone: String
-  gender: EmployeeGender
-  idPositions: String
-  isActive: Boolean
-}
-
-input CreateLeadsInputDto {
-  name: String!
-  email: String
-  phone: String
-  document: String
-  legalName: String
-  address: String
-  addressStreet: String
-  addressNumber: String
-  addressComplement: String
-  addressNeighborhood: String
-  addressCity: String
-  addressState: String
-  addressZipCode: String
-  source: LeadSource!
-  notes: String
-  status: LeadStatus! = NEW
-  isActive: Boolean! = true
-}
-
-input UpdateLeadsInputDto {
-  idLeads: String!
-  name: String
-  email: String
-  phone: String
-  document: String
-  legalName: String
-  address: String
-  addressStreet: String
-  addressNumber: String
-  addressComplement: String
-  addressNeighborhood: String
-  addressCity: String
-  addressState: String
-  addressZipCode: String
-  source: LeadSource
-  notes: String
-  status: LeadStatus
-  isActive: Boolean
-}
-
-input CreateContractsInputDto {
-  idBudgets: String!
-  status: ContractStatus
-  issueDate: String!
-  body: String
-  templateVersion: Int
-  notes: String
-  contractor: ContractPartyInputDto
+input CloseContractWithoutSignatureInputDto {
+  idContracts: String!
 }
 
 input ContractPartyInputDto {
-  legalName: String
-  tradeName: String
-  document: String
-  stateRegistration: String
-  municipalRegistration: String
-  email: String
-  phone: String
   address: String
   addressCity: String
   addressState: String
   addressZipCode: String
-  representativeName: String
-  representativeRole: String
-  representativeDocument: String
+  document: String
+  email: String
+  issueCity: String
+  legalName: String
+  municipalRegistration: String
+  phone: String
   pixKey: String
   pixKeyType: String
-  issueCity: String
+  representativeDocument: String
+  representativeName: String
+  representativeRole: String
+  stateRegistration: String
+  tradeName: String
 }
 
-input UpdateContractsInputDto {
-  idContracts: String!
+type ContractPartyObjectType {
+  address: String
+  addressCity: String
+  addressState: String
+  addressZipCode: String
+  document: String
+  email: String
+  issueCity: String
+  legalName: String
+  municipalRegistration: String
+  phone: String
+  pixKey: String
+  pixKeyType: String
+  representativeDocument: String
+  representativeName: String
+  representativeRole: String
+  stateRegistration: String
+  tradeName: String
+}
+
+enum ContractStatus {
+  CANCELED
+  CLOSED_WITHOUT_SIGNATURE
+  DRAFT
+  EXPIRED
+  GENERATED
+  PENDING_SIGNATURE
+  REJECTED
+  SIGNED
+}
+
+input CreateBudgetItemInputDto {
+  description: String!
+  eventDateIndex: Int! = 0
+  gender: String
+  idPositions: String
+  idSupplies: String
+  itemType: BudgetItemType! = LABOR
+  notes: String
+  quantity: Int!
+  sortOrder: Int = 0
+  unit: String
+  unitPrice: Float!
+}
+
+type CreateBudgetItemResponseDto {
+  createdAt: String!
+  description: String!
+  eventDateIndex: Int!
+  idBudgetItems: String!
+  idPositions: String
+  idSupplies: String
+  itemType: BudgetItemType!
+  notes: String
+  position: String
+  quantity: Float!
+  serviceGender: String
+  sortOrder: Float!
+  supply: String
+  totalPrice: Float!
+  unit: String
+  unitPrice: Float!
+  updatedAt: String!
+}
+
+input CreateBudgetsInputDto {
+  advancePercentage: Float!
+  discountAmount: [Float!]
+  discountPercentage: [Float!]
+  discountType: [String!]
+  displacementFee: [Float!]
+  durationHours: [Int!]!
+  eventArrivalTimes: [String!]!
+  eventDates: [String!]!
+  eventDepartureTimes: [String!]!
+  eventLocation: [String!]!
+  guestCount: [Int!]!
+  idLeads: String!
+  issueDate: String
+  items: [CreateBudgetItemInputDto!]!
+  paymentMethod: String!
+  status: BudgetStatus! = DRAFT
+  totalAmount: Float
+  validUntil: String!
+}
+
+type CreateBudgetsMutationResponseDto {
+  code: String
+  data: CreateBudgetsResponseDto!
+  message: String
+  success: Boolean!
+}
+
+type CreateBudgetsResponseDto {
+  advancePercentage: Float
+  budgetNumber: String!
+  createdAt: String!
+  discountAmount: [Float!]!
+  discountPercentage: [Float!]!
+  discountType: [String!]!
+  displacementFee: [Float!]!
+  durationHours: [Int!]!
+  eventArrivalTimes: [String!]!
+  eventDates: [String!]!
+  eventDepartureTimes: [String!]!
+  eventLocation: [String!]!
+  guestCount: [Int!]!
+  idBudgets: String!
+  idLeads: String
+  issueDate: String!
+  items: [CreateBudgetItemResponseDto!]
+  paymentMethod: String
+  sentAt: String
+  sentVia: String
+  status: BudgetStatus!
+  subtotal: Float!
+  totalAmount: Float!
+  updatedAt: String!
+  validUntil: String!
+}
+
+input CreateContractsInputDto {
+  body: String
+  contractor: ContractPartyInputDto
+  idBudgets: String!
+  issueDate: String!
+  notes: String
   status: ContractStatus
+  templateVersion: Int
+}
+
+type CreateContractsMutationResponseDto {
+  code: String
+  data: CreateContractsResponseDto!
+  message: String
+  success: Boolean!
+}
+
+type CreateContractsResponseDto {
+  body: String
+  budgetNumber: String!
+  contractNumber: String!
+  contractor: ContractPartyObjectType
+  createdAt: String!
   effectiveDate: String
   expiresAt: String
-  body: String
-  templateVersion: Int
-  sentVia: String
-  sentAt: String
+  idBudgets: String!
+  idContracts: String!
+  idCustomers: String
+  idLeads: String
+  issueDate: String!
   notes: String
-  contractor: ContractPartyInputDto
+  retentionUntil: String
+  sentAt: String
+  sentVia: String
+  status: ContractStatus!
+  templateVersion: Int!
+  updatedAt: String!
+  validUntil: String
+}
+
+input CreateCustomersInputDto {
+  address: String
+  document: String!
+  email: String
+  isActive: Boolean! = true
+  name: String!
+  phone: String
+  type: String!
+}
+
+type CreateCustomersMutationResponseDto {
+  code: String
+  data: CreateCustomersResponseDto!
+  message: String
+  success: Boolean!
+}
+
+type CreateCustomersResponseDto {
+  address: String
+  createdAt: String!
+  document: String!
+  email: String
+  idCustomers: String!
+  isActive: Boolean!
+  name: String!
+  phone: String
+  type: String!
+  updatedAt: String!
+}
+
+input CreateEmployeesInputDto {
+  document: String
+  email: String
+  gender: EmployeeGender!
+  idPositions: String!
+  isActive: Boolean! = true
+  name: String!
+  phone: String
+}
+
+type CreateEmployeesMutationResponseDto {
+  code: String
+  data: CreateEmployeesResponseDto!
+  message: String
+  success: Boolean!
+}
+
+type CreateEmployeesResponseDto {
+  createdAt: String!
+  document: String
+  email: String
+  gender: EmployeeGender
+  idEmployees: String!
+  idPositions: String!
+  isActive: Boolean!
+  name: String!
+  phone: String
+  position: String!
+  updatedAt: String!
+}
+
+input CreateLeadsInputDto {
+  address: String
+  addressCity: String
+  addressComplement: String
+  addressNeighborhood: String
+  addressNumber: String
+  addressState: String
+  addressStreet: String
+  addressZipCode: String
+  document: String
+  email: String
+  isActive: Boolean! = true
+  legalName: String
+  name: String!
+  notes: String
+  phone: String
+  source: LeadSource!
+  status: LeadStatus! = NEW
+}
+
+type CreateLeadsMutationResponseDto {
+  code: String
+  data: CreateLeadsResponseDto!
+  message: String
+  success: Boolean!
+}
+
+type CreateLeadsResponseDto {
+  address: String
+  addressCity: String
+  addressComplement: String
+  addressNeighborhood: String
+  addressNumber: String
+  addressState: String
+  addressStreet: String
+  addressZipCode: String
+  createdAt: String!
+  document: String
+  email: String
+  idLeads: String!
+  isActive: Boolean!
+  legalName: String
+  name: String!
+  notes: String
+  phone: String
+  source: LeadSource
+  status: LeadStatus!
+  updatedAt: String!
+}
+
+input CreatePaymentInputDto {
+  dueDate: String
+  idBudgets: String
+  idContracts: String
+  idEmployees: String
+  idEvents: String
+  idLeads: String!
+  notes: String
+  origin: String
+  paymentItems: [CreatePaymentItemInputDto!]
+  plannedAmount: Float
+}
+
+input CreatePaymentItemInputDto {
+  dueDate: String
+  notes: String
+  origin: String!
+  paidAmount: Float!
+  paymentDate: String
+  plannedAmount: Float!
+  proofUrl: String
+  sortOrder: Int
+  status: String!
+}
+
+type CreatePaymentResponseDto {
+  createdAt: String!
+  dueDate: String
+  idBudgets: String
+  idContracts: String
+  idEmployees: String
+  idEvents: String
+  idLeads: String
+  idPayments: String!
+  idUsers: String!
+  notes: String
+  origin: String!
+  paidAmount: Float
+  paymentDate: String
+  paymentItems: [PaymentItemResponseDto!]
+  plannedAmount: Float!
+  proofUrl: String
+  status: String!
+  updatedAt: String!
+}
+
+input CreatePositionsInputDto {
+  isActive: Boolean! = true
+  name: String!
+}
+
+type CreatePositionsMutationResponseDto {
+  code: String
+  data: CreatePositionsResponseDto!
+  message: String
+  success: Boolean!
+}
+
+type CreatePositionsResponseDto {
+  createdAt: String!
+  idPositions: String!
+  isActive: Boolean!
+  name: String!
+  updatedAt: String!
+}
+
+input CreateSignatureRequestInputDto {
+  documentBase64: String!
+  documentName: String!
+  externalReference: String
+  signers: [SignatureSignerInputDto!]!
+}
+
+type CreateSignatureRequestMutationResponseDto {
+  code: String
+  data: SignatureRequestResponseDto!
+  message: String
+  success: Boolean!
+}
+
+input CreateSuppliesInputDto {
+  defaultUnit: String
+  isActive: Boolean! = true
+  name: String!
+  suggestedUnitPrice: Float
+}
+
+type CreateSuppliesMutationResponseDto {
+  code: String
+  data: CreateSuppliesResponseDto!
+  message: String
+  success: Boolean!
+}
+
+type CreateSuppliesResponseDto {
+  createdAt: String!
+  defaultUnit: String
+  idSupplies: String!
+  isActive: Boolean!
+  name: String!
+  suggestedUnitPrice: Float
+  updatedAt: String!
+}
+
+input CreateUserInputDto {
+  email: String!
+  group: UserGroup! = USER
+  name: String!
+  pagePermissions: [PageAccessKey!]
+  urlAvatar: String
+  username: String!
+}
+
+type CreateUserMutationResponseDto {
+  code: String
+  data: CreateUserResponseDto!
+  message: String
+  success: Boolean!
+}
+
+type CreateUserResponseDto {
+  createdAt: DateTime!
+  email: String!
+  group: UserGroup!
+  idUsers: String!
+  mustChangePassword: Boolean!
+  name: String!
+  status: Boolean!
+  urlAvatar: String
+  username: String!
+}
+
+"""
+A date-time string at UTC, such as 2019-12-03T09:54:33Z, compliant with the date-time format.
+"""
+scalar DateTime
+
+enum EmployeeGender {
+  FEMALE
+  MALE
+}
+
+enum EventExtraExpenseCategory {
+  FOOD
+  FUEL
+  OTHER
+  PARKING
+  SUPPLIES
+  TOLL
+  TRANSPORT
+}
+
+enum EventStatus {
+  CANCELED
+  COMPLETED
+  IN_PROGRESS
+  SCHEDULED
+}
+
+input GenerateBudgetPreviewInputDto {
+  budgetNumber: String
+  draft: CreateBudgetsInputDto
+  idBudgets: String
+}
+
+type GenerateBudgetPreviewMutationResponseDto {
+  code: String
+  data: GenerateBudgetPreviewResponseDto!
+  message: String
+  success: Boolean!
+}
+
+type GenerateBudgetPreviewResponseDto {
+  base64Content: String!
+  fileName: String!
+  mimeType: String!
+  snapshotHash: String!
 }
 
 input GenerateContractPreviewInputDto {
   idContracts: String!
+}
+
+type GenerateContractPreviewMutationResponseDto {
+  code: String
+  data: GenerateContractPreviewResponseDto!
+  message: String
+  success: Boolean!
+}
+
+type GenerateContractPreviewResponseDto {
+  base64Content: String!
+  fileName: String!
+  mimeType: String!
+  snapshotHash: String!
+}
+
+type GeneratePublicIntakeCodeMutationResponseDto {
+  code: String
+  data: GeneratePublicIntakeCodeResponseDto!
+  message: String
+  success: Boolean!
+}
+
+type GeneratePublicIntakeCodeResponseDto {
+  code: String!
+  expiresAt: String!
+}
+
+type GetBudgetItemResponseDto {
+  createdAt: String!
+  description: String!
+  eventDateIndex: Int!
+  idBudgetItems: String!
+  idPositions: String
+  idSupplies: String
+  itemType: BudgetItemType!
+  notes: String
+  position: String
+  quantity: Float!
+  serviceGender: String
+  sortOrder: Float!
+  supply: String
+  totalPrice: Float!
+  unit: String
+  unitPrice: Float!
+  updatedAt: String!
+}
+
+input GetBudgetsInputDto {
+  endDate: String
+  idBudgets: String
+  idLeads: String
+  limit: Int = 10
+  page: Int = 1
+  startDate: String
+  status: BudgetStatus
+}
+
+type GetBudgetsListResponseDto {
+  code: String
+  currentPage: Int!
+  hasNextPage: Boolean!
+  items: [GetBudgetsResponseDto!]!
+  limit: Int!
+  message: String
+  success: Boolean!
+  total: Int!
+  totalPages: Int!
+}
+
+type GetBudgetsResponseDto {
+  advancePercentage: Float
+  budgetNumber: String!
+  createdAt: String!
+  discountAmount: [Float!]!
+  discountPercentage: [Float!]!
+  discountType: [String!]!
+  displacementFee: [Float!]!
+  durationHours: [Int!]!
+  eventArrivalTimes: [String!]!
+  eventDates: [String!]!
+  eventDepartureTimes: [String!]!
+  eventLocation: [String!]!
+  guestCount: [Int!]!
+  idBudgets: String!
+  idLeads: String
+  issueDate: String!
+  items: [GetBudgetItemResponseDto!]
+  paymentMethod: String
+  sentAt: String
+  sentVia: String
+  status: BudgetStatus!
+  subtotal: Float!
+  totalAmount: Float!
+  updatedAt: String!
+  validUntil: String!
+}
+
+type GetCompanyProfileQueryResponseDto {
+  code: String
+  data: GetCompanyProfileResponseDto!
+  message: String
+  success: Boolean!
+}
+
+type GetCompanyProfileResponseDto {
+  address: String
+  addressCity: String
+  addressState: String
+  addressZipCode: String
+  createdAt: String!
+  document: String!
+  email: String
+  idCompanyProfile: String!
+  issueCity: String
+  legalName: String!
+  municipalRegistration: String
+  phone: String
+  pixKey: String
+  pixKeyType: String
+  representativeDocument: String
+  representativeName: String
+  representativeRole: String
+  stateRegistration: String
+  tradeName: String!
+  updatedAt: String!
+  website: String
+}
+
+input GetContractsInputDto {
+  endDate: String
+  idBudgets: String
+  idContracts: String
+  limit: Int = 10
+  page: Int = 1
+  startDate: String
+  status: ContractStatus
+}
+
+type GetContractsListResponseDto {
+  code: String
+  currentPage: Int!
+  hasNextPage: Boolean!
+  items: [GetContractsResponseDto!]!
+  limit: Int!
+  message: String
+  success: Boolean!
+  total: Int!
+  totalPages: Int!
+}
+
+type GetContractsResponseDto {
+  body: String
+  budgetNumber: String!
+  contractNumber: String!
+  contractor: ContractPartyObjectType
+  createdAt: String!
+  effectiveDate: String
+  expiresAt: String
+  idBudgets: String!
+  idContracts: String!
+  idCustomers: String
+  idLeads: String
+  issueDate: String!
+  notes: String
+  retentionUntil: String
+  sentAt: String
+  sentVia: String
+  status: ContractStatus!
+  templateVersion: Int!
+  updatedAt: String!
+  validUntil: String
+}
+
+input GetCustomersInputDto {
+  endDate: String
+  idCustomers: String
+  limit: Int = 10
+  page: Int = 1
+  startDate: String
+}
+
+type GetCustomersListResponseDto {
+  code: String
+  currentPage: Int!
+  hasNextPage: Boolean!
+  items: [GetCustomersResponseDto!]!
+  limit: Int!
+  message: String
+  success: Boolean!
+  total: Int!
+  totalPages: Int!
+}
+
+type GetCustomersResponseDto {
+  address: String
+  createdAt: String!
+  document: String!
+  email: String
+  idCustomers: String!
+  isActive: Boolean!
+  name: String!
+  phone: String
+  type: String!
+  updatedAt: String!
+}
+
+input GetEmployeesInputDto {
+  endDate: String
+  idEmployees: String
+  limit: Int = 10
+  page: Int = 1
+  startDate: String
+}
+
+type GetEmployeesListResponseDto {
+  code: String
+  currentPage: Int!
+  hasNextPage: Boolean!
+  items: [GetEmployeesResponseDto!]!
+  limit: Int!
+  message: String
+  success: Boolean!
+  total: Int!
+  totalPages: Int!
+}
+
+type GetEmployeesResponseDto {
+  createdAt: String!
+  document: String
+  email: String
+  gender: EmployeeGender
+  idEmployees: String!
+  idPositions: String!
+  isActive: Boolean!
+  name: String!
+  phone: String
+  position: String!
+  updatedAt: String!
+}
+
+type GetEventAssignmentResponseDto {
+  allocationIndex: Float!
+  budgetItemDescription: String
+  budgetItemQuantity: Float
+  createdAt: String!
+  employeeName: String
+  employeePayment: Float!
+  eventDateIndex: Int!
+  idBudgetItems: String!
+  idEmployees: String
+  idEventAssignments: String!
+  isActive: Boolean!
+  overtimeHourlyPayment: Float!
+  updatedAt: String!
+}
+
+type GetEventExtraExpenseResponseDto {
+  amount: Float!
+  category: EventExtraExpenseCategory!
+}
+
+type GetEventServiceLineResponseDto {
+  eventDateIndex: Int!
+  idBudgetItems: String!
+  quantity: Float!
+  serviceDescription: String!
+  sortOrder: Float!
+  totalPrice: Float!
+  unitPrice: Float!
+}
+
+input GetEventsInputDto {
+  endDate: String
+  idContracts: String
+  idEvents: String
+  limit: Int = 10
+  page: Int = 1
+  startDate: String
+  status: EventStatus
+}
+
+type GetEventsListResponseDto {
+  code: String
+  currentPage: Int!
+  hasNextPage: Boolean!
+  items: [GetEventsResponseDto!]!
+  limit: Int!
+  message: String
+  success: Boolean!
+  total: Int!
+  totalPages: Int!
+}
+
+type GetEventsResponseDto {
+  assignments: [GetEventAssignmentResponseDto!]!
+  budgetNumber: String
+  companyReceivable: Float!
+  contractNumber: String
+  createdAt: String!
+  customerName: String
+  discountTotal: Float!
+  displacementFee: Float!
+  durationHoursPerDay: [Int!]!
+  eventArrivalTimes: [String!]!
+  eventDates: [String!]!
+  eventDepartureTimes: [String!]!
+  eventLocation: String
+  eventLocationPerDay: [String!]!
+  eventNumber: String
+  extraExpenses: [GetEventExtraExpenseResponseDto!]!
+  extraExpensesTotal: Float!
+  guestCountPerDay: [Int!]!
+  idBudgets: String!
+  idContracts: String!
+  idCustomers: String
+  idEvents: String!
+  idLeads: String
+  leadName: String
+  notes: String
+  overtimeAmount: Float!
+  overtimeCost: Float!
+  overtimeHourlyRate: Float!
+  overtimeMinutes: Int!
+  serviceBreakdown: [GetEventServiceLineResponseDto!]!
+  status: EventStatus!
+  totalCost: Float!
+  totalRevenue: Float!
+  updatedAt: String!
+}
+
+input GetLeadsInputDto {
+  endDate: String
+  idLeads: String
+  limit: Int = 10
+  page: Int = 1
+  startDate: String
+  status: LeadStatus
+}
+
+type GetLeadsListResponseDto {
+  code: String
+  currentPage: Int!
+  hasNextPage: Boolean!
+  items: [GetLeadsResponseDto!]!
+  limit: Int!
+  message: String
+  success: Boolean!
+  total: Int!
+  totalPages: Int!
+}
+
+type GetLeadsResponseDto {
+  address: String
+  addressCity: String
+  addressComplement: String
+  addressNeighborhood: String
+  addressNumber: String
+  addressState: String
+  addressStreet: String
+  addressZipCode: String
+  createdAt: String!
+  document: String
+  email: String
+  idLeads: String!
+  isActive: Boolean!
+  legalName: String
+  name: String!
+  notes: String
+  phone: String
+  source: LeadSource
+  status: LeadStatus!
+  updatedAt: String!
+}
+
+type GetPaymentResponseDto {
+  createdAt: String!
+  dueDate: String
+  idBudgets: String
+  idContracts: String
+  idEmployees: String
+  idEvents: String
+  idLeads: String
+  idPayments: String!
+  idUsers: String!
+  notes: String
+  origin: String!
+  paidAmount: Float
+  paymentDate: String
+  paymentItems: [PaymentItemResponseDto!]
+  plannedAmount: Float!
+  proofUrl: String
+  status: String!
+  updatedAt: String!
+}
+
+input GetPaymentsInputDto {
+  endDate: String
+  idBudgets: String
+  idContracts: String
+  idEvents: String
+  idLeads: String
+  idPayments: String
+  limit: Int = 10
+  page: Int = 1
+  startDate: String
+  status: String
+}
+
+type GetPaymentsListResponseDto {
+  code: String
+  currentPage: Int!
+  hasNextPage: Boolean!
+  items: [GetPaymentResponseDto!]!
+  limit: Int!
+  message: String
+  success: Boolean!
+  total: Int!
+  totalPages: Int!
+}
+
+input GetPositionsInputDto {
+  idPositions: String
+  isActive: Boolean
+  limit: Int = 10
+  page: Int = 1
+  search: String
+}
+
+type GetPositionsListResponseDto {
+  code: String
+  currentPage: Int!
+  hasNextPage: Boolean!
+  items: [GetPositionsResponseDto!]!
+  limit: Int!
+  message: String
+  success: Boolean!
+  total: Int!
+  totalPages: Int!
+}
+
+type GetPositionsResponseDto {
+  createdAt: String!
+  idPositions: String!
+  isActive: Boolean!
+  name: String!
+  updatedAt: String!
+}
+
+input GetPublicIntakeCodesInputDto {
+  limit: Int = 10
+  page: Int = 1
+}
+
+type GetPublicIntakeCodesListResponseDto {
+  code: String
+  currentPage: Int!
+  hasNextPage: Boolean!
+  items: [GetPublicIntakeCodesResponseDto!]!
+  limit: Int!
+  message: String
+  success: Boolean!
+  total: Int!
+  totalPages: Int!
+}
+
+type GetPublicIntakeCodesResponseDto {
+  code: String!
+  createdAt: String!
+  expiresAt: String!
+  idPublicIntakeCodes: String!
+  resultingBudgetId: String
+  resultingLeadId: String
+  status: PublicIntakeCodeStatus!
+}
+
+input GetSignatureStatusInputDto {
+  requestId: String!
+}
+
+type GetSignatureStatusMutationResponseDto {
+  code: String
+  data: SignatureRequestResponseDto!
+  message: String
+  success: Boolean!
+}
+
+input GetSignaturesInputDto {
+  idContracts: String
+  limit: Int = 10
+  page: Int = 1
+  status: SignatureStatus
+}
+
+type GetSignaturesListResponseDto {
+  code: String
+  currentPage: Int!
+  hasNextPage: Boolean!
+  items: [GetSignaturesResponseDto!]!
+  limit: Int!
+  message: String
+  success: Boolean!
+  total: Int!
+  totalPages: Int!
+}
+
+type GetSignaturesResponseDto {
+  contractNumber: String
+  contractStatus: String
+  createdAt: String!
+  envelopeId: String!
+  idContracts: String!
+  idSignatures: String!
+  provider: String!
+  signatureUrl: String
+  signedAt: String
+  signedByDocument: String
+  signedByEmail: String
+  signedByName: String
+  signerIp: String
+  signerType: String
+  status: SignatureStatus!
+  updatedAt: String!
+}
+
+input GetSuppliesInputDto {
+  idSupplies: String
+  isActive: Boolean
+  limit: Int = 10
+  page: Int = 1
+  search: String
+}
+
+type GetSuppliesListResponseDto {
+  code: String
+  currentPage: Int!
+  hasNextPage: Boolean!
+  items: [GetSuppliesResponseDto!]!
+  limit: Int!
+  message: String
+  success: Boolean!
+  total: Int!
+  totalPages: Int!
+}
+
+type GetSuppliesResponseDto {
+  createdAt: String!
+  defaultUnit: String
+  idSupplies: String!
+  isActive: Boolean!
+  name: String!
+  suggestedUnitPrice: Float
+  updatedAt: String!
+}
+
+input GetUserInputDto {
+  email: String
+  idUsers: String
+}
+
+input GetUserPagePermissionsInputDto {
+  idUsers: String!
+}
+
+type GetUserResponseDto {
+  createdAt: DateTime!
+  email: String!
+  failedLoginAttempts: Int
+  group: UserGroup!
+  idUsers: String!
+  inactivatedAt: DateTime
+  lastLoginAt: DateTime
+  lockedUntil: DateTime
+  mustChangePassword: Boolean
+  name: String!
+  status: Boolean!
+  updatedAt: DateTime!
+  urlAvatar: String
+  username: String
+}
+
+input GetUsersInputDto {
+  idUsers: String
+  limit: Int = 10
+  page: Int = 1
+}
+
+type GetUsersListResponseDto {
+  code: String
+  currentPage: Int!
+  hasNextPage: Boolean!
+  items: [GetUserResponseDto!]!
+  limit: Int!
+  message: String
+  success: Boolean!
+  total: Int!
+  totalPages: Int!
+}
+
+type GroupDefaultDto {
+  defaultPermissions: [PageAccessKey!]!
+  group: UserGroup!
+}
+
+enum LeadSource {
+  EVENT
+  INSTAGRAM
+  OTHER
+  PUBLIC_FORM
+  REFERRAL
+  WEBSITE
+  WHATSAPP
+}
+
+enum LeadStatus {
+  LOST
+  NEW
+  QUALIFIED
+  WON
+}
+
+input LoginInputDto {
+  password: String!
+  username: String!
+}
+
+type LogoutResponseDto {
+  code: String
+  message: String
+  success: Boolean!
+}
+
+type Mutation {
+  adminUpdateUserAccess(input: AdminUpdateUserAccessInputDto!): AdminUpdateUserAccessMutationResponseDto!
+  cancelSignatureRequest(input: CancelSignatureRequestInputDto!): SuccessResponseDto!
+  changeMyPassword(input: ChangePasswordInputDto!): LogoutResponseDto!
+  closeContractWithoutSignature(input: CloseContractWithoutSignatureInputDto!): SuccessResponseDto!
+  createBudgets(input: CreateBudgetsInputDto!): CreateBudgetsMutationResponseDto!
+  createContracts(input: CreateContractsInputDto!): CreateContractsMutationResponseDto!
+  createCustomers(input: CreateCustomersInputDto!): CreateCustomersMutationResponseDto!
+  createEmployees(input: CreateEmployeesInputDto!): CreateEmployeesMutationResponseDto!
+  createLeads(input: CreateLeadsInputDto!): CreateLeadsMutationResponseDto!
+  createPayment(input: CreatePaymentInputDto!): CreatePaymentResponseDto!
+  createPositions(input: CreatePositionsInputDto!): CreatePositionsMutationResponseDto!
+  createSignatureRequest(input: CreateSignatureRequestInputDto!): CreateSignatureRequestMutationResponseDto!
+  createSupplies(input: CreateSuppliesInputDto!): CreateSuppliesMutationResponseDto!
+  createUser(input: CreateUserInputDto!): CreateUserMutationResponseDto!
+  generateBudgetPreviewPdf(input: GenerateBudgetPreviewInputDto!): GenerateBudgetPreviewMutationResponseDto!
+  generateContractPreviewPdf(input: GenerateContractPreviewInputDto!): GenerateContractPreviewMutationResponseDto!
+  generatePublicIntakeCode: GeneratePublicIntakeCodeMutationResponseDto!
+  getSignatureStatus(input: GetSignatureStatusInputDto!): GetSignatureStatusMutationResponseDto!
+  login(input: LoginInputDto!): AuthSessionResponseDto!
+  logout: LogoutResponseDto!
+  refreshAuthSession: AuthSessionResponseDto!
+  requestPasswordRecovery(input: RequestPasswordRecoveryInputDto!): LogoutResponseDto!
+  resetPasswordWithRecovery(input: ResetPasswordWithRecoveryInputDto!): LogoutResponseDto!
+  sendBudgetEmail(input: SendBudgetEmailInputDto!): SuccessResponseDto!
+  sendContractEmail(input: SendContractEmailInputDto!): SuccessResponseDto!
+  sendContractSignatureRequest(input: SendContractSignatureRequestInputDto!): SuccessResponseDto!
+  setUserPagePermissions(input: SetUserPagePermissionsInputDto!): SetUserPagePermissionsMutationResponseDto!
+  submitPublicIntake(input: SubmitPublicIntakeInputDto!): SubmitPublicIntakeMutationResponseDto!
+  unlockUserCredential(input: UnlockUserCredentialInputDto!): UnlockUserCredentialMutationResponseDto!
+  updateBudgets(input: UpdateBudgetsInputDto!): UpdateBudgetsMutationResponseDto!
+  updateCompanyProfile(input: UpdateCompanyProfileInputDto!): UpdateCompanyProfileMutationResponseDto!
+  updateContracts(input: UpdateContractsInputDto!): UpdateContractsMutationResponseDto!
+  updateCustomers(input: UpdateCustomersInputDto!): UpdateCustomersMutationResponseDto!
+  updateEmployees(input: UpdateEmployeesInputDto!): UpdateEmployeesMutationResponseDto!
+  updateEventAssignment(input: UpdateEventAssignmentInputDto!): UpdateEventAssignmentMutationResponseDto!
+  updateEvents(input: UpdateEventsInputDto!): UpdateEventsMutationResponseDto!
+  updateLeads(input: UpdateLeadsInputDto!): UpdateLeadsMutationResponseDto!
+  updatePayment(input: UpdatePaymentInputDto!): UpdatePaymentResponseDto!
+  updatePositions(input: UpdatePositionsInputDto!): UpdatePositionsMutationResponseDto!
+  updateSupplies(input: UpdateSuppliesInputDto!): UpdateSuppliesMutationResponseDto!
+  updateUser(input: UpdateUserInputDto!): UpdateUserMutationResponseDto!
+  verifyPasswordRecoveryCode(input: VerifyPasswordRecoveryCodeInputDto!): VerifyPasswordRecoveryCodeMutationResponseDto!
+  verifyPublicIntakeCode(input: VerifyPublicIntakeCodeInputDto!): VerifyPublicIntakeCodeMutationResponseDto!
+}
+
+enum PageAccessKey {
+  BUDGETS
+  CLIENTS
+  CONTRACTS
+  DASHBOARD
+  EMPLOYEES
+  EVENTS
+  LEADS
+  PAYMENTS
+  POSITIONS
+  PUBLIC_INTAKE
+  SUPPLIES
+  USERS
+}
+
+type PageAccessMetadataResponseDto {
+  allKeys: [PageAccessKey!]!
+  groupDefaults: [GroupDefaultDto!]!
+}
+
+type PaymentItemResponseDto {
+  createdAt: String!
+  dueDate: String
+  idPaymentItems: String!
+  idPayments: String!
+  notes: String
+  origin: String!
+  paidAmount: Float
+  paymentDate: String
+  plannedAmount: Float!
+  proofUrl: String
+  sortOrder: Int!
+  status: String!
+  updatedAt: String!
+}
+
+"""Status de pagamento"""
+enum PaymentStatus {
+  CANCELED
+  PAID
+  PARTIAL
+  PENDING
+}
+
+enum PublicIntakeCodeStatus {
+  EXPIRED
+  INVALIDATED
+  PENDING
+  SUBMITTED
+  VERIFIED
+}
+
+type PublicIntakeSupplyDto {
+  defaultUnit: String
+  idSupplies: String!
+  name: String!
+}
+
+type Query {
+  getBudgets(input: GetBudgetsInputDto): GetBudgetsListResponseDto!
+  getCompanyProfile: GetCompanyProfileQueryResponseDto!
+  getContracts(input: GetContractsInputDto): GetContractsListResponseDto!
+  getCustomers(input: GetCustomersInputDto): GetCustomersListResponseDto!
+  getEmployees(input: GetEmployeesInputDto): GetEmployeesListResponseDto!
+  getEvents(input: GetEventsInputDto): GetEventsListResponseDto!
+  getLeads(input: GetLeadsInputDto): GetLeadsListResponseDto!
+  getMyPagePermissions: UserPagePermissionsResponseDto!
+  getPageAccessMetadata: PageAccessMetadataResponseDto!
+  getPayment(idPayments: String!): GetPaymentResponseDto!
+  getPayments(input: GetPaymentsInputDto): GetPaymentsListResponseDto!
+  getPaymentsByBudget(idBudgets: String!): [GetPaymentResponseDto!]!
+  getPaymentsByContract(idContracts: String!): [GetPaymentResponseDto!]!
+  getPaymentsByEvent(idEvents: String!): [GetPaymentResponseDto!]!
+  getPaymentsByLead(idLeads: String!): [GetPaymentResponseDto!]!
+  getPositions(input: GetPositionsInputDto): GetPositionsListResponseDto!
+  getPublicIntakeCodes(input: GetPublicIntakeCodesInputDto): GetPublicIntakeCodesListResponseDto!
+  getSignatures(input: GetSignaturesInputDto): GetSignaturesListResponseDto!
+  getSupplies(input: GetSuppliesInputDto): GetSuppliesListResponseDto!
+  getUser(input: GetUserInputDto!): GetUserResponseDto!
+  getUserPagePermissions(input: GetUserPagePermissionsInputDto!): UserPagePermissionsResponseDto!
+  getUsers(input: GetUsersInputDto): GetUsersListResponseDto!
+  me: GetUserResponseDto!
+}
+
+input RequestPasswordRecoveryInputDto {
+  email: String!
+}
+
+input ResetPasswordWithRecoveryInputDto {
+  newPassword: String!
+  recoveryToken: String!
+}
+
+input SendBudgetEmailInputDto {
+  idBudgets: String!
 }
 
 input SendContractEmailInputDto {
@@ -1754,261 +1325,626 @@ input SendContractSignatureRequestInputDto {
   idContracts: String!
 }
 
-input CloseContractWithoutSignatureInputDto {
-  idContracts: String!
+input SetUserPagePermissionsInputDto {
+  idUsers: String!
+  pagePermissions: [PageAccessKey!]
+  useGroupDefaults: Boolean!
+}
+
+type SetUserPagePermissionsMutationResponseDto {
+  code: String
+  data: UserPagePermissionsResponseDto!
+  message: String
+  success: Boolean!
+}
+
+type SignatureRequestResponseDto {
+  completedAt: String
+  providerRawStatus: String!
+  requestId: String!
+  signatureUrl: String
+  status: SignatureStatus!
+}
+
+input SignatureSignerInputDto {
+  email: String!
+  identifier: String
+  name: String!
+  phone: String
+}
+
+enum SignatureStatus {
+  CANCELLED
+  DRAFT
+  EXPIRED
+  PENDING
+  REJECTED
+  SIGNED
+  UNKNOWN
+}
+
+input SubmitPublicIntakeInputDto {
+  addressCity: String
+  addressComplement: String
+  addressNeighborhood: String
+  addressNumber: String
+  addressState: String
+  addressStreet: String
+  addressZipCode: String
+  document: String
+  durationHours: [Int!]!
+  email: String
+  eventArrivalTimes: [String!]!
+  eventDates: [String!]!
+  eventDepartureTimes: [String!]!
+  eventLocation: [String!]!
+  formToken: String!
+  guestCount: [Int!]!
+  items: [SubmitPublicIntakeItemInputDto!]!
+  name: String!
+  phone: String
+}
+
+input SubmitPublicIntakeItemInputDto {
+  description: String!
+  eventDateIndex: Int! = 0
+  gender: String
+  idSupplies: String
+  itemType: BudgetItemType! = LABOR
+  quantity: Int!
+  unit: String
+}
+
+type SubmitPublicIntakeMutationResponseDto {
+  code: String
+  data: SubmitPublicIntakeResponseDto!
+  message: String
+  success: Boolean!
+}
+
+type SubmitPublicIntakeResponseDto {
+  idBudgets: String!
+  idLeads: String!
+}
+
+type SuccessResponseDto {
+  code: String
+  message: String
+  success: Boolean!
+}
+
+input UnlockUserCredentialInputDto {
+  idUsers: String!
+}
+
+type UnlockUserCredentialMutationResponseDto {
+  code: String
+  data: UnlockUserCredentialResponseDto!
+  message: String
+  success: Boolean!
+}
+
+type UnlockUserCredentialResponseDto {
+  idUsers: String!
+  updatedAt: DateTime!
+}
+
+input UpdateBudgetItemInputDto {
+  description: String!
+  eventDateIndex: Int! = 0
+  gender: String
+  idPositions: String
+  idSupplies: String
+  itemType: BudgetItemType! = LABOR
+  notes: String
+  quantity: Int!
+  sortOrder: Int = 0
+  unit: String
+  unitPrice: Float!
+}
+
+type UpdateBudgetItemResponseDto {
+  createdAt: String!
+  description: String!
+  eventDateIndex: Int!
+  idBudgetItems: String!
+  idPositions: String
+  idSupplies: String
+  itemType: BudgetItemType!
+  notes: String
+  position: String
+  quantity: Float!
+  serviceGender: String
+  sortOrder: Float!
+  supply: String
+  totalPrice: Float!
+  unit: String
+  unitPrice: Float!
+  updatedAt: String!
+}
+
+input UpdateBudgetsInputDto {
+  advancePercentage: Float
+  discountAmount: [Float!]
+  discountPercentage: [Float!]
+  discountType: [String!]
+  displacementFee: [Float!]
+  durationHours: [Int!]
+  eventArrivalTimes: [String!]
+  eventDates: [String!]
+  eventDepartureTimes: [String!]
+  eventLocation: [String!]
+  guestCount: [Int!]
+  idBudgets: String!
+  idLeads: String
+  issueDate: String
+  items: [UpdateBudgetItemInputDto!]
+  paymentMethod: String
+  sentAt: String
+  sentVia: String
+  status: BudgetStatus
+  totalAmount: Float
+  validUntil: String
+}
+
+type UpdateBudgetsMutationResponseDto {
+  code: String
+  data: UpdateBudgetsResponseDto!
+  message: String
+  success: Boolean!
+}
+
+type UpdateBudgetsResponseDto {
+  advancePercentage: Float
+  budgetNumber: String!
+  createdAt: String!
+  discountAmount: [Float!]!
+  discountPercentage: [Float!]!
+  discountType: [String!]!
+  displacementFee: [Float!]!
+  durationHours: [Int!]!
+  eventArrivalTimes: [String!]!
+  eventDates: [String!]!
+  eventDepartureTimes: [String!]!
+  eventLocation: [String!]!
+  guestCount: [Int!]!
+  idBudgets: String!
+  idLeads: String
+  issueDate: String!
+  items: [UpdateBudgetItemResponseDto!]
+  paymentMethod: String
+  sentAt: String
+  sentVia: String
+  status: BudgetStatus!
+  subtotal: Float!
+  totalAmount: Float!
+  updatedAt: String!
+  validUntil: String!
 }
 
 input UpdateCompanyProfileInputDto {
-  legalName: String
-  tradeName: String
-  document: String
-  stateRegistration: String
-  municipalRegistration: String
-  email: String
-  phone: String
   address: String
   addressCity: String
   addressState: String
   addressZipCode: String
-  representativeName: String
-  representativeRole: String
-  representativeDocument: String
+  document: String
+  email: String
+  issueCity: String
+  legalName: String
+  municipalRegistration: String
+  phone: String
   pixKey: String
   pixKeyType: String
-  issueCity: String
+  representativeDocument: String
+  representativeName: String
+  representativeRole: String
+  stateRegistration: String
+  tradeName: String
   website: String
 }
 
-input CreateSignatureRequestInputDto {
-  documentName: String!
-  documentBase64: String!
-  externalReference: String
-  signers: [SignatureSignerInputDto!]!
+type UpdateCompanyProfileMutationResponseDto {
+  code: String
+  data: UpdateCompanyProfileResponseDto!
+  message: String
+  success: Boolean!
 }
 
-input SignatureSignerInputDto {
-  name: String!
-  email: String!
+type UpdateCompanyProfileResponseDto {
+  address: String
+  addressCity: String
+  addressState: String
+  addressZipCode: String
+  createdAt: String!
+  document: String!
+  email: String
+  idCompanyProfile: String!
+  issueCity: String
+  legalName: String!
+  municipalRegistration: String
   phone: String
-  identifier: String
+  pixKey: String
+  pixKeyType: String
+  representativeDocument: String
+  representativeName: String
+  representativeRole: String
+  stateRegistration: String
+  tradeName: String!
+  updatedAt: String!
+  website: String
 }
 
-input GetSignatureStatusInputDto {
-  requestId: String!
+input UpdateContractsInputDto {
+  body: String
+  contractor: ContractPartyInputDto
+  effectiveDate: String
+  expiresAt: String
+  idContracts: String!
+  notes: String
+  sentAt: String
+  sentVia: String
+  status: ContractStatus
+  templateVersion: Int
 }
 
-input CancelSignatureRequestInputDto {
-  requestId: String!
+type UpdateContractsMutationResponseDto {
+  code: String
+  data: UpdateContractsResponseDto!
+  message: String
+  success: Boolean!
 }
 
-input UpdateEventsInputDto {
-  idEvents: String!
-  status: EventStatus
-  overtimeMinutes: Int
-  overtimeHourlyRate: Float
-  extraExpenses: [UpdateEventExtraExpenseInputDto!]
+type UpdateContractsResponseDto {
+  body: String
+  budgetNumber: String!
+  consentAt: String
+  contractNumber: String!
+  contractor: ContractPartyObjectType
+  createdAt: String!
+  effectiveDate: String
+  expiresAt: String
+  idBudgets: String!
+  idContracts: String!
+  idCustomers: String
+  idLeads: String
+  issueDate: String!
+  notes: String
+  retentionUntil: String
+  sentAt: String
+  sentVia: String
+  signatureEnvelopeId: String
+  signatureProvider: String
+  signatureStatus: String
+  signedAt: String
+  signedByDocument: String
+  signedByEmail: String
+  signedByName: String
+  signerIp: String
+  signerUserAgent: String
+  status: ContractStatus!
+  templateVersion: Int!
+  updatedAt: String!
+  validUntil: String
 }
 
-input UpdateEventExtraExpenseInputDto {
-  category: EventExtraExpenseCategory!
-  amount: Float!
+input UpdateCustomersInputDto {
+  address: String
+  document: String
+  email: String
+  idCustomers: String!
+  isActive: Boolean
+  name: String
+  phone: String
+  type: String
+}
+
+type UpdateCustomersMutationResponseDto {
+  code: String
+  data: UpdateCustomersResponseDto!
+  message: String
+  success: Boolean!
+}
+
+type UpdateCustomersResponseDto {
+  address: String
+  createdAt: String!
+  document: String!
+  email: String
+  idCustomers: String!
+  isActive: Boolean!
+  name: String!
+  phone: String
+  type: String!
+  updatedAt: String!
+}
+
+input UpdateEmployeesInputDto {
+  document: String
+  email: String
+  gender: EmployeeGender
+  idEmployees: String!
+  idPositions: String
+  isActive: Boolean
+  name: String
+  phone: String
+}
+
+type UpdateEmployeesMutationResponseDto {
+  code: String
+  data: UpdateEmployeesResponseDto!
+  message: String
+  success: Boolean!
+}
+
+type UpdateEmployeesResponseDto {
+  createdAt: String!
+  document: String
+  email: String
+  gender: EmployeeGender
+  idEmployees: String!
+  idPositions: String!
+  isActive: Boolean!
+  name: String!
+  phone: String
+  position: String!
+  updatedAt: String!
 }
 
 input UpdateEventAssignmentInputDto {
-  idEventAssignments: String!
-  idEmployees: String!
   employeePayment: Float!
-  overtimeHourlyPayment: Float
+  idEmployees: String!
+  idEventAssignments: String!
   isActive: Boolean
+  overtimeHourlyPayment: Float
 }
 
-input CreatePaymentInputDto {
-  idLeads: String!
-  idBudgets: String
-  idContracts: String
-  idEvents: String
+type UpdateEventAssignmentMutationResponseDto {
+  code: String
+  data: UpdateEventAssignmentResponseDto!
+  message: String
+  success: Boolean!
+}
+
+type UpdateEventAssignmentResponseDto {
+  allocationIndex: Float!
+  budgetItemDescription: String
+  employeeName: String
+  employeePayment: Float!
+  idBudgetItems: String!
   idEmployees: String
-  origin: String
-  plannedAmount: Float
-  dueDate: String
-  notes: String
-  paymentItems: [CreatePaymentItemInputDto!]
+  idEventAssignments: String!
+  idEvents: String!
+  isActive: Boolean!
+  overtimeHourlyPayment: Float!
+  updatedAt: String!
 }
 
-input CreatePaymentItemInputDto {
-  origin: String!
-  plannedAmount: Float!
-  status: String!
-  paidAmount: Float!
-  paymentDate: String
-  dueDate: String
-  proofUrl: String
+input UpdateEventExtraExpenseInputDto {
+  amount: Float!
+  category: EventExtraExpenseCategory!
+}
+
+input UpdateEventsInputDto {
+  extraExpenses: [UpdateEventExtraExpenseInputDto!]
+  idEvents: String!
+  overtimeHourlyRate: Float
+  overtimeMinutes: Int
+  status: EventStatus
+}
+
+type UpdateEventsMutationResponseDto {
+  code: String
+  data: UpdateEventsResponseDto!
+  message: String
+  success: Boolean!
+}
+
+type UpdateEventsResponseDto {
+  extraExpenses: [GetEventExtraExpenseResponseDto!]!
+  idEvents: String!
+  overtimeHourlyRate: Float!
+  overtimeMinutes: Int!
+  status: EventStatus!
+  updatedAt: String!
+}
+
+input UpdateLeadsInputDto {
+  address: String
+  addressCity: String
+  addressComplement: String
+  addressNeighborhood: String
+  addressNumber: String
+  addressState: String
+  addressStreet: String
+  addressZipCode: String
+  document: String
+  email: String
+  idLeads: String!
+  isActive: Boolean
+  legalName: String
+  name: String
   notes: String
-  sortOrder: Int
+  phone: String
+  source: LeadSource
+  status: LeadStatus
+}
+
+type UpdateLeadsMutationResponseDto {
+  code: String
+  data: UpdateLeadsResponseDto!
+  message: String
+  success: Boolean!
+}
+
+type UpdateLeadsResponseDto {
+  address: String
+  addressCity: String
+  addressComplement: String
+  addressNeighborhood: String
+  addressNumber: String
+  addressState: String
+  addressStreet: String
+  addressZipCode: String
+  createdAt: String!
+  document: String
+  email: String
+  idLeads: String!
+  isActive: Boolean!
+  legalName: String
+  name: String!
+  notes: String
+  phone: String
+  source: LeadSource
+  status: LeadStatus!
+  updatedAt: String!
 }
 
 input UpdatePaymentInputDto {
+  dueDate: String
   idPayments: String!
-  status: PaymentStatus
+  notes: String
   paidAmount: Float
   paymentDate: String
-  dueDate: String
-  proofUrl: String
-  notes: String
   paymentItems: [CreatePaymentItemInputDto!]
+  proofUrl: String
+  status: PaymentStatus
 }
 
-"""
-Status de pagamento
-"""
-enum PaymentStatus {
-  PENDING
-  PARTIAL
-  PAID
-  CANCELED
-}
-
-input CreateBudgetsInputDto {
-  idLeads: String!
-  status: BudgetStatus! = DRAFT
-  issueDate: String
-  validUntil: String!
-  eventDates: [String!]!
-  eventArrivalTimes: [String!]!
-  eventDepartureTimes: [String!]!
-  eventLocation: [String!]!
-  guestCount: [Int!]!
-  durationHours: [Int!]!
-  paymentMethod: String!
-  advancePercentage: Float!
-  discountPercentage: [Float!]
-  discountType: [String!]
-  discountAmount: [Float!]
-  totalAmount: Float
-  displacementFee: [Float!]
-  items: [CreateBudgetItemInputDto!]!
-}
-
-input CreateBudgetItemInputDto {
-  itemType: BudgetItemType! = LABOR
-  idPositions: String
-  idSupplies: String
-  unit: String
-  description: String!
-  gender: String
-  quantity: Int!
-  unitPrice: Float!
-  notes: String
-  sortOrder: Int = 0
-  eventDateIndex: Int! = 0
-}
-
-input UpdateBudgetsInputDto {
-  idBudgets: String!
-  idLeads: String
-  status: BudgetStatus
-  issueDate: String
-  validUntil: String
-  eventDates: [String!]
-  eventArrivalTimes: [String!]
-  eventDepartureTimes: [String!]
-  eventLocation: [String!]
-  guestCount: [Int!]
-  durationHours: [Int!]
-  paymentMethod: String
-  advancePercentage: Float
-  discountPercentage: [Float!]
-  discountType: [String!]
-  discountAmount: [Float!]
-  totalAmount: Float
-  displacementFee: [Float!]
-  items: [UpdateBudgetItemInputDto!]
-  sentVia: String
-  sentAt: String
-}
-
-input UpdateBudgetItemInputDto {
-  itemType: BudgetItemType! = LABOR
-  idPositions: String
-  idSupplies: String
-  unit: String
-  description: String!
-  gender: String
-  quantity: Int!
-  unitPrice: Float!
-  notes: String
-  sortOrder: Int = 0
-  eventDateIndex: Int! = 0
-}
-
-input GenerateBudgetPreviewInputDto {
+type UpdatePaymentResponseDto {
+  createdAt: String!
+  dueDate: String
   idBudgets: String
-  budgetNumber: String
-  draft: CreateBudgetsInputDto
-}
-
-input SendBudgetEmailInputDto {
-  idBudgets: String!
-}
-
-input CreatePositionsInputDto {
-  name: String!
-  isActive: Boolean! = true
+  idContracts: String
+  idEmployees: String
+  idEvents: String
+  idLeads: String
+  idPayments: String!
+  idUsers: String!
+  notes: String
+  origin: String!
+  paidAmount: Float
+  paymentDate: String
+  paymentItems: [PaymentItemResponseDto!]
+  plannedAmount: Float!
+  proofUrl: String
+  status: String!
+  updatedAt: String!
 }
 
 input UpdatePositionsInputDto {
   idPositions: String!
-  name: String
   isActive: Boolean
+  name: String
 }
 
-input CreateSuppliesInputDto {
+type UpdatePositionsMutationResponseDto {
+  code: String
+  data: UpdatePositionsResponseDto!
+  message: String
+  success: Boolean!
+}
+
+type UpdatePositionsResponseDto {
+  createdAt: String!
+  idPositions: String!
+  isActive: Boolean!
   name: String!
-  defaultUnit: String
-  suggestedUnitPrice: Float
-  isActive: Boolean! = true
+  updatedAt: String!
 }
 
 input UpdateSuppliesInputDto {
-  idSupplies: String!
-  name: String
   defaultUnit: String
-  suggestedUnitPrice: Float
+  idSupplies: String!
   isActive: Boolean
+  name: String
+  suggestedUnitPrice: Float
+}
+
+type UpdateSuppliesMutationResponseDto {
+  code: String
+  data: UpdateSuppliesResponseDto!
+  message: String
+  success: Boolean!
+}
+
+type UpdateSuppliesResponseDto {
+  createdAt: String!
+  defaultUnit: String
+  idSupplies: String!
+  isActive: Boolean!
+  name: String!
+  suggestedUnitPrice: Float
+  updatedAt: String!
+}
+
+input UpdateUserInputDto {
+  idUsers: String
+  name: String
+  status: Boolean
+  urlAvatar: String
+}
+
+type UpdateUserMutationResponseDto {
+  code: String
+  data: UpdateUserResponseDto!
+  message: String
+  success: Boolean!
+}
+
+type UpdateUserResponseDto {
+  email: String!
+  idUsers: String!
+  name: String!
+  status: Boolean!
+  updatedAt: DateTime!
+  urlAvatar: String
+}
+
+enum UserGroup {
+  ADMIN
+  ADMIN_MASTER
+  USER
+}
+
+type UserPagePermissionsResponseDto {
+  defaultPermissions: [PageAccessKey!]!
+  effectivePermissions: [PageAccessKey!]!
+  group: UserGroup!
+  idUsers: String!
+  updatedAt: DateTime
+  useGroupDefaults: Boolean!
+}
+
+input VerifyPasswordRecoveryCodeInputDto {
+  code: String!
+  email: String!
+}
+
+type VerifyPasswordRecoveryCodeMutationResponseDto {
+  code: String
+  data: VerifyPasswordRecoveryCodeResponseDto!
+  message: String
+  success: Boolean!
+}
+
+type VerifyPasswordRecoveryCodeResponseDto {
+  expiresAt: DateTime!
+  recoveryToken: String!
 }
 
 input VerifyPublicIntakeCodeInputDto {
   code: String!
 }
 
-input SubmitPublicIntakeInputDto {
-  formToken: String!
-  name: String!
-  email: String
-  phone: String
-  document: String
-  addressStreet: String
-  addressNumber: String
-  addressComplement: String
-  addressNeighborhood: String
-  addressCity: String
-  addressState: String
-  addressZipCode: String
-  eventDates: [String!]!
-  eventArrivalTimes: [String!]!
-  eventDepartureTimes: [String!]!
-  eventLocation: [String!]!
-  guestCount: [Int!]!
-  durationHours: [Int!]!
-  items: [SubmitPublicIntakeItemInputDto!]!
+type VerifyPublicIntakeCodeMutationResponseDto {
+  code: String
+  data: VerifyPublicIntakeCodeResponseDto!
+  message: String
+  success: Boolean!
 }
 
-input SubmitPublicIntakeItemInputDto {
-  itemType: BudgetItemType! = LABOR
-  description: String!
-  idSupplies: String
-  gender: String
-  unit: String
-  quantity: Int!
-  eventDateIndex: Int! = 0
+type VerifyPublicIntakeCodeResponseDto {
+  expiresAt: String!
+  formToken: String!
+  supplies: [PublicIntakeSupplyDto!]!
 }

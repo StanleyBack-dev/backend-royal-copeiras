@@ -1,59 +1,150 @@
 name: CI
 
+# Runs on every PR to master (each job is a required status check in the
+# master ruleset) and on PRs to the project branches, where the stages of a
+# larger change are put together. Pushes to master/beta run it again, and the
+# deploy and beta-migration workflows wait for that run.
 on:
-  push:
-    branches:
-      - master
-      - beta
   pull_request:
+    branches: [master, "project/**"]
+  push:
+    branches: [master, beta]
 
+permissions:
+  contents: read
+
+# Release PRs (release-please--...) only bump the version and the CHANGELOG:
+# every job is skipped there, which counts as passing for required checks. Only
+# in this repository: a fork could pick that branch name to skip the checks.
+
+# A new push to the same PR cancels the run that became outdated. Runs of
+# master are queued instead, so commits are deployed in order.
 concurrency:
   group: ci-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  lint-format:
+  # Release notes and the next version come from the commit subjects
+  # (Conventional Commits: feat, fix, refactor...), so a PR must follow them.
+  commits:
+    name: commits
+    if: github.event_name == 'pull_request' && (!startsWith(github.head_ref, 'release-please--') || github.event.pull_request.head.repo.full_name != github.repository)
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
-      - name: Checkout code
-        uses: actions/checkout@v5
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - name: Conventional Commit subjects
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          pattern='^(feat|fix|perf|refactor|revert|docs|test|build|ci|chore|style)(\([a-z0-9-]+\))?!?: .+'
+          bad=$(git log --no-merges --format='%s' "$BASE_SHA..$HEAD_SHA" | grep -Ev "$pattern" || true)
+          if [ -n "$bad" ]; then
+            echo "These commit subjects don't follow Conventional Commits (type: summary):"
+            echo "$bad"
+            exit 1
+          fi
 
-      - name: Use Node.js 22.x
-        uses: actions/setup-node@v5
+  format:
+    name: format
+    if: ${{ !startsWith(github.head_ref, 'release-please--') || github.event.pull_request.head.repo.full_name != github.repository }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: 22
           cache: npm
-
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Run Lint
-        run: npm run lint
-
-      - name: Run Typecheck
-        run: npm run typecheck
-
-      - name: Run Build
-        run: npm run build
-
-      - name: Run Prettier Check
+      - run: npm ci
+      - name: Prettier
         run: npx prettier --check .
 
-  test:
+  lint:
+    name: lint
+    if: ${{ !startsWith(github.head_ref, 'release-please--') || github.event.pull_request.head.repo.full_name != github.repository }}
     runs-on: ubuntu-latest
-    if: github.event_name == 'push'
+    timeout-minutes: 15
     steps:
-      - name: Checkout code
-        uses: actions/checkout@v5
-
-      - name: Use Node.js 22.x
-        uses: actions/setup-node@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: 22
           cache: npm
+      - run: npm ci
+      - name: ESLint
+        run: npm run lint:check
 
-      - name: Install dependencies
-        run: npm ci
+  typecheck:
+    name: typecheck
+    if: ${{ !startsWith(github.head_ref, 'release-please--') || github.event.pull_request.head.repo.full_name != github.repository }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
 
-      - name: Run tests
-        run: npm test
+  test:
+    name: test
+    if: ${{ !startsWith(github.head_ref, 'release-please--') || github.event.pull_request.head.repo.full_name != github.repository }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # The concurrency, locking and migration tests need a real PostgreSQL;
+    # without TEST_DATABASE_URL they would be silently skipped.
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: royal_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd pg_isready --health-interval 5s
+          --health-timeout 5s --health-retries 10
+    env:
+      TEST_DATABASE_URL: postgres://postgres:postgres@localhost:5432/royal_test
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test
+
+  build:
+    name: build
+    if: ${{ !startsWith(github.head_ref, 'release-please--') || github.event.pull_request.head.repo.full_name != github.repository }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+
+  schema:
+    name: schema
+    if: ${{ !startsWith(github.head_ref, 'release-please--') || github.event.pull_request.head.repo.full_name != github.repository }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: schema.gql up to date with the resolvers
+        run: npm run schema:check
