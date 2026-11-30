@@ -57,7 +57,13 @@ export const envValidationSchema = Joi.object({
   TYPEORM_LOGGING: Joi.boolean().truthy("true").falsy("false").default(false),
 
   // === MAIL / BREVO ===
+  // `log` only writes to the console; `brevo` really sends. Unset: `brevo` when
+  // deployed, `log` elsewhere.
+  MAIL_DRIVER: Joi.string().valid("log", "brevo").optional(),
   BREVO_API_KEY: Joi.string().min(10).optional(),
+  // Outside the deployed API, with `brevo`, every e-mail goes only to this
+  // address; without it, to the log.
+  MAIL_DEV_REDIRECT_TO: Joi.string().email().allow("").optional(),
   MAIL_FROM_EMAIL: Joi.string().email().required(),
   MAIL_FROM_NAME: Joi.string().min(2).required(),
   MAIL_REPLY_TO_EMAIL: Joi.string().email().optional(),

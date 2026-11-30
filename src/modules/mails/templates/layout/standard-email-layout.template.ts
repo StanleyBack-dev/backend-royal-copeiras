@@ -1,3 +1,4 @@
+import { escapeHtml } from "../../utils/escape-html.util";
 import { EMAIL_BRAND } from "./email-brand";
 
 interface StandardEmailLayoutInput {
@@ -9,15 +10,6 @@ interface StandardEmailLayoutInput {
   ctaLabel?: string;
   ctaUrl?: string;
   footerNote?: string;
-}
-
-function escapeHtml(value: string): string {
-  return value
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#039;");
 }
 
 export function renderStandardEmailLayout({

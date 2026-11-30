@@ -231,27 +231,18 @@ O catálogo já está separado por domínio, por exemplo:
 
 O restante da aplicação continua importando apenas a agregação em `src/common/exceptions/app-errors.catalog.ts`.
 
+## Operations
+
+Entrega, segredos, proteção de branch, rotinas, alertas, backup e o que fazer quando algo falha: [`docs/OPERATIONS.md`](docs/OPERATIONS.md).
+
 ## Release Flow
 
-Este repositório usa dois workflows no GitHub Actions:
+As versões seguem SemVer e saem das mensagens de commit (Conventional Commits): `fix` sobe o patch, `feat` sobe o minor e `!` ou `BREAKING CHANGE` sobe o major.
 
-- `CI`: roda em pull requests para `master` e `beta`.
-- `Release`: roda em push para `master` e `beta`.
+A cada push em `master`, o workflow `Release` (release-please) abre ou atualiza o PR `chore: release x.y.z`, com a nova versão no `package.json` e as notas no `CHANGELOG.md`. O merge desse PR cria a tag e a GitHub Release.
 
-O backend segue o mesmo padrao do frontend `frontend-royal-copeiras`:
-
-- mesmos gatilhos de pull request e push
-- mesma estrutura de workflows
-- semantic-release sem arquivo de configuracao customizado no repositório
-
-Como `master` e `beta` estao protegidas e aceitam alteracoes apenas via pull request, o fluxo atual evita commit automatico em arquivos versionados da branch protegida.
-
-Se no futuro for necessario voltar a versionar `package.json` e `CHANGELOG.md`, a estrategia recomendada e usar um fluxo baseado em pull request:
-
-1. gerar a proxima versao em uma branch temporaria de release
-2. atualizar os arquivos versionados nessa branch
-3. abrir um pull request automatico para `beta` ou `master`
-4. deixar o merge dessa PR passar pelos mesmos checks obrigatorios do repositório
+- Configuração: `release-please-config.json` e `.release-please-manifest.json`.
+- O secret `RELEASE_PLEASE_TOKEN` (fine-grained PAT, Contents e Pull requests com leitura e escrita) faz a CI iniciar no PR de release.
 
 When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.
 
