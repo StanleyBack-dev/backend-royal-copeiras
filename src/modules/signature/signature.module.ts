@@ -2,12 +2,15 @@ import { Module } from "@nestjs/common";
 import { TypeOrmModule } from "@nestjs/typeorm";
 import { AuthModule } from "../auth/auth.module";
 import { SIGNATURE_PROVIDER_TOKEN } from "./contracts/signature.tokens";
+import { AssinafyHttpClient } from "./providers/assinafy-http.client";
 import { AssinafySignatureProvider } from "./providers/assinafy-signature.provider";
 import { SignatureResolver } from "./resolvers/signature.resolver";
 import { CancelSignatureRequestService } from "./services/cancel-signature-request.service";
 import { CreateSignatureRequestService } from "./services/create-signature-request.service";
 import { GetSignatureStatusService } from "./services/get-signature-status.service";
+import { SignatureRequestStoreService } from "./services/signature-request-store.service";
 import { GetSignaturesService } from "./services/get-signatures.service";
+import { SignatureRequestEntity } from "./entities/signature-request.entity";
 import { SignatureEntity } from "./entities/signature.entity";
 import { ContractsEntity } from "../contracts/entities/contracts.entity";
 import { UserEntity } from "../users/entities/user.entity";
@@ -33,6 +36,7 @@ import { PaymentsModule } from "../payments/payments.module";
     IdempotencyModule,
     TypeOrmModule.forFeature([
       SignatureEntity,
+      SignatureRequestEntity,
       ContractsEntity,
       UserEntity,
       LeadsEntity,
@@ -40,6 +44,8 @@ import { PaymentsModule } from "../payments/payments.module";
   ],
   controllers: [AssinafyWebhookController, SignatureWebhookController],
   providers: [
+    AssinafyHttpClient,
+    SignatureRequestStoreService,
     SignatureResolver,
     CreateSignatureRequestService,
     GetSignatureStatusService,

@@ -164,8 +164,6 @@ describe("ProcessSignatureWebhookService", () => {
       status: SignatureStatus.PENDING,
     });
 
-    // Three signers: the signer-order fallback (which only applies to the
-    // typical two-signer envelope) does not kick in, so nothing is touched.
     const mockSignaturesRepo = {
       find: jest
         .fn()
@@ -195,68 +193,114 @@ describe("ProcessSignatureWebhookService", () => {
     ).not.toHaveBeenCalled();
   });
 
-  it("falls back to the first signature for a two-signer envelope with no identifiable target", async () => {
-    const sig1: Partial<SignatureEntity> = {
-      idSignatures: "s1",
-      idContracts: "c1",
-      envelopeId: "env-two-signers",
-      providerSignerId: "signer-1",
-      status: SignatureStatus.PENDING,
-    };
-    const sig2: Partial<SignatureEntity> = {
-      idSignatures: "s2",
-      idContracts: "c1",
-      envelopeId: "env-two-signers",
-      providerSignerId: "signer-2",
-      status: SignatureStatus.PENDING,
+  describe("events that do not prove a signature", () => {
+    const run = async (
+      payload: Record<string, unknown>,
+      emails = ["client@example.com", "company@example.com"],
+    ) => {
+      const signatures = ["1", "2"].map((suffix, index) => ({
+        signedByEmail: emails[index],
+        idSignatures: `s${suffix}`,
+        idContracts: "c1",
+        envelopeId: "env-1",
+        providerSignerId: `signer-${suffix}`,
+        status: SignatureStatus.PENDING,
+      }));
+      const contract = { idContracts: "c1", status: "pending_signature" };
+      const activation = { execute: jest.fn() };
+      const manager = {
+        findOne: jest.fn().mockResolvedValue(contract),
+        save: jest.fn(),
+      };
+
+      const service = new ProcessSignatureWebhookService(
+        {
+          find: jest.fn().mockResolvedValue(signatures),
+          save: jest.fn().mockResolvedValue(true),
+        } as unknown as Repository<SignatureEntity>,
+        {
+          manager: {
+            transaction: (cb: (m: typeof manager) => Promise<unknown>) =>
+              cb(manager),
+          },
+        } as unknown as Repository<ContractsEntity>,
+        activation as never,
+      );
+
+      await service.execute({ object: { id: "env-1" }, ...payload });
+      return { signatures, contract, activation };
     };
 
-    const mockSignaturesRepo = {
-      find: jest
-        .fn()
-        .mockResolvedValueOnce([sig1, sig2])
-        .mockResolvedValueOnce([sig1, sig2]),
-      save: jest.fn().mockResolvedValue(true),
-    } as unknown as Repository<SignatureEntity>;
+    it.each([
+      "signer_rejected_document",
+      "signer_viewed_document",
+      "signer_email_verified",
+      "signature_requested",
+      "assignment_created",
+    ])("%s signs nobody, even for an identified signer", async (event) => {
+      const { signatures, contract, activation } = await run({
+        event,
+        subject: { id: "signer-1" },
+      });
 
-    const mockManager = {
-      findOne: jest
-        .fn()
-        .mockResolvedValue({ idContracts: "c1", status: "generated" }),
-      save: jest.fn().mockResolvedValue(true),
-    };
+      expect(signatures.map((item) => item.status)).toEqual([
+        SignatureStatus.PENDING,
+        SignatureStatus.PENDING,
+      ]);
+      expect(contract.status).toBe("pending_signature");
+      expect(activation.execute).not.toHaveBeenCalled();
+    });
 
-    const mockContractsRepo = {
-      manager: {
-        transaction: jest
-          .fn()
-          .mockImplementation(
-            async (cb: (m: typeof mockManager) => Promise<unknown>) =>
-              cb(mockManager),
-          ),
+    it.each([undefined, "unknown-signer"])(
+      "a signature by signer %s is not credited to somebody else",
+      async (id) => {
+        const { signatures } = await run({
+          event: "signer_signed_document",
+          subject: { id },
+        });
+
+        expect(
+          signatures.every((item) => item.status === SignatureStatus.PENDING),
+        ).toBe(true);
       },
-    } as unknown as Repository<ContractsEntity>;
-
-    const svc = new ProcessSignatureWebhookService(
-      mockSignaturesRepo,
-      mockContractsRepo,
-      { execute: jest.fn() } as never,
     );
 
-    await expect(
-      svc.execute({
-        requestId: "env-two-signers",
-        event: "signature.signed",
-      }),
-    ).resolves.toBeUndefined();
+    it("identifies the signer by e-mail when the id is unknown", async () => {
+      const { signatures } = await run({
+        event: "signer_signed_document",
+        subject: { id: "unknown-signer", email: "Company@example.com" },
+      });
 
-    const saveMock = (mockSignaturesRepo as unknown as { save: jest.Mock })
-      .save;
-    expect(saveMock).toHaveBeenCalledTimes(1);
+      expect(signatures.map((item) => item.status)).toEqual([
+        SignatureStatus.PENDING,
+        SignatureStatus.SIGNED,
+      ]);
+    });
 
-    const savedRecords = saveMock.mock.calls[0][0] as SignatureEntity[];
-    expect(savedRecords).toHaveLength(1);
-    expect(savedRecords[0].idSignatures).toBe("s1");
-    expect(savedRecords[0].status).toBe(SignatureStatus.SIGNED);
+    it("does not guess when two signers share the e-mail", async () => {
+      const { signatures } = await run(
+        {
+          event: "signer_signed_document",
+          subject: { id: "unknown-signer", email: "same@example.com" },
+        },
+        ["same@example.com", "same@example.com"],
+      );
+
+      expect(
+        signatures.every((item) => item.status === SignatureStatus.PENDING),
+      ).toBe(true);
+    });
+
+    it("signer_signed_document signs only its own signer", async () => {
+      const { signatures } = await run({
+        event: "signer_signed_document",
+        subject: { id: "signer-2" },
+      });
+
+      expect(signatures.map((item) => item.status)).toEqual([
+        SignatureStatus.PENDING,
+        SignatureStatus.SIGNED,
+      ]);
+    });
   });
 });
