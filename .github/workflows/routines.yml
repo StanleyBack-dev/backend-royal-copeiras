@@ -16,6 +16,7 @@ on:
 
 permissions:
   contents: read
+  actions: read
 
 concurrency:
   group: routines
@@ -30,6 +31,8 @@ jobs:
       API_URL: ${{ secrets.API_URL }}
       CRON_SECRET: ${{ secrets.CRON_SECRET }}
     steps:
+      - uses: actions/checkout@v5
+
       - name: Skip until the secrets exist
         id: ready
         run: |
@@ -57,3 +60,21 @@ jobs:
           curl --fail --silent --show-error --max-time 120 \
             -X POST -H "Authorization: Bearer $CRON_SECRET" \
             "$API_URL/internal/maintenance/cleanup"
+
+      # Only when it starts failing: the next runs would repeat the same news.
+      - name: Was the previous run failing already?
+        if: failure()
+        id: previous
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          conclusion=$(gh run list --workflow routines.yml --status completed \
+            --limit 1 --json conclusion --jq '.[0].conclusion // ""' || true)
+          echo "conclusion=$conclusion" >> "$GITHUB_OUTPUT"
+
+      - name: Alert the administrators
+        if: failure() && steps.previous.outputs.conclusion != 'failure'
+        uses: ./.github/actions/alert
+        with:
+          api-url: ${{ secrets.API_URL }}
+          cron-secret: ${{ secrets.CRON_SECRET }}

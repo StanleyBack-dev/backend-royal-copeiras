@@ -1,5 +1,8 @@
 name: Deploy Backend to Vercel
 
+# Migration-first production deploy, the only way to production (vercel.json
+# turns Vercel's git deployments off): after CI passes on master, run the
+# pending migrations, deploy, and check that the new commit is answering.
 on:
   workflow_run:
     workflows: ["CI"]
@@ -19,7 +22,14 @@ jobs:
   deploy:
     name: Deploy to Vercel (Production)
     runs-on: ubuntu-latest
-    if: ${{ github.event.workflow_run.conclusion == 'success' }}
+    timeout-minutes: 20
+    # A workflow_run has secrets whatever started the CI, and `branches` only
+    # compares names: a fork's branch may also be called "master". Only pushes
+    # to this repository get through.
+    if: >-
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'push' &&
+      github.event.workflow_run.head_repository.full_name == github.repository
 
     steps:
       - name: Checkout code
@@ -67,4 +77,26 @@ jobs:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
           VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
           VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
-        run: npx vercel deploy --prod --token "$VERCEL_TOKEN" --yes
+          COMMIT_SHA: ${{ github.event.workflow_run.head_sha }}
+        # What the API answers about itself (GET /). The CLI version is fixed:
+        # it runs with the production token.
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          DEPLOYED_AT=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+          npx --yes vercel@68.0.0 deploy --prod --token "$VERCEL_TOKEN" --yes \
+            --env APP_VERSION="$VERSION" --env APP_COMMIT_SHA="$COMMIT_SHA" \
+            --env APP_DEPLOYED_AT="$DEPLOYED_AT"
+
+      - name: Check that the new version is answering
+        env:
+          API_URL: ${{ secrets.API_URL }}
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+          COMMIT_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: node scripts/smoke-test.mjs
+
+      - name: Alert the administrators
+        if: failure()
+        uses: ./.github/actions/alert
+        with:
+          api-url: ${{ secrets.API_URL }}
+          cron-secret: ${{ secrets.CRON_SECRET }}
