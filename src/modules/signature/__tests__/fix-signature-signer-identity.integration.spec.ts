@@ -60,9 +60,6 @@ const COMPANY = { name: "Company", email: "company@example.com", doc: "CO" };
         type: "postgres",
         url,
       }).initialize();
-      await admin.query(
-        `CREATE EXTENSION IF NOT EXISTS "uuid-ossp" SCHEMA public`,
-      );
       await admin.query(`CREATE SCHEMA ${schema}`);
       await admin.destroy();
 

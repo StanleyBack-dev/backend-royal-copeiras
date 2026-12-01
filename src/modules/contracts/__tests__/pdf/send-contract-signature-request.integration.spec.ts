@@ -31,9 +31,6 @@ const url = process.env.TEST_DATABASE_URL;
 
   beforeAll(async () => {
     const admin = await new DataSource({ type: "postgres", url }).initialize();
-    await admin.query(
-      `CREATE EXTENSION IF NOT EXISTS "uuid-ossp" SCHEMA public`,
-    );
     await admin.query(`CREATE SCHEMA ${schema}`);
     await admin.destroy();
 
