@@ -593,11 +593,13 @@ type GetBudgetItemResponseDto {
 input GetBudgetsInputDto {
   endDate: String
   idBudgets: String
+  idContracts: String
   idLeads: String
   limit: Int = 10
   page: Int = 1
   startDate: String
   status: BudgetStatus
+  statuses: [BudgetStatus!]
 }
 
 type GetBudgetsListResponseDto {
@@ -675,10 +677,13 @@ input GetContractsInputDto {
   endDate: String
   idBudgets: String
   idContracts: String
+  idCustomers: String
+  idLeads: String
   limit: Int = 10
   page: Int = 1
   startDate: String
   status: ContractStatus
+  statuses: [ContractStatus!]
 }
 
 type GetContractsListResponseDto {
@@ -817,11 +822,13 @@ type GetEventServiceLineResponseDto {
 input GetEventsInputDto {
   endDate: String
   idContracts: String
+  idCustomers: String
   idEvents: String
   limit: Int = 10
   page: Int = 1
   startDate: String
   status: EventStatus
+  upcoming: Boolean
 }
 
 type GetEventsListResponseDto {
