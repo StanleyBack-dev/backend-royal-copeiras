@@ -7,6 +7,7 @@ import {
   calculateTotalPages,
   resolvePagination,
 } from "../../../../common/responses/helpers/pagination.helper";
+import { ContractsEntity } from "../../../contracts/entities/contracts.entity";
 import { BudgetsEntity } from "../../entities/budgets.entity";
 import { GetBudgetsInputDto } from "../../dtos/get/get-budgets-input.dto";
 
@@ -50,9 +51,28 @@ export class GetBudgetsValidator {
       });
     }
 
+    if (input.idContracts) {
+      queryBuilder.andWhere(
+        (qb) =>
+          `budget.idBudgets IN ${qb
+            .subQuery()
+            .select("contract.idBudgets")
+            .from(ContractsEntity, "contract")
+            .where("contract.idContracts = :idContracts")
+            .getQuery()}`,
+        { idContracts: input.idContracts },
+      );
+    }
+
     if (input.status) {
       queryBuilder.andWhere("budget.status = :status", {
         status: input.status,
+      });
+    }
+
+    if (input.statuses?.length) {
+      queryBuilder.andWhere("budget.status IN (:...statuses)", {
+        statuses: input.statuses,
       });
     }
 

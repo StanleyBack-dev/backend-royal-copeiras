@@ -16,7 +16,7 @@ export class GetLeadsValidator {
     input: GetLeadsInputDto,
     repo: Repository<LeadsEntity>,
   ): Promise<PaginatedResult<LeadsEntity>> {
-    if (input.idLeads) {
+    if (input.idLeads && !input.status) {
       const record = await repo.findOne({
         where: { idLeads: input.idLeads },
       });
@@ -38,6 +38,12 @@ export class GetLeadsValidator {
     const { page, limit, skip } = resolvePagination(input.page, input.limit);
 
     const queryBuilder = repo.createQueryBuilder("lead");
+
+    if (input.idLeads) {
+      queryBuilder.andWhere("lead.idLeads = :idLeads", {
+        idLeads: input.idLeads,
+      });
+    }
 
     if (input.status) {
       queryBuilder.andWhere("lead.status = :status", { status: input.status });
