@@ -10,6 +10,8 @@ export class GetSignaturesResponseDto {
     dto.idSignatures = entity.idSignatures;
     dto.idContracts = entity.idContracts;
     dto.contractNumber = entity.contract?.contractNumber;
+    dto.clientName =
+      entity.contract?.customer?.name ?? entity.contract?.lead?.name;
     dto.contractStatus = entity.contract?.status;
     dto.provider = entity.provider;
     dto.envelopeId = entity.envelopeId;
@@ -38,6 +40,10 @@ export class GetSignaturesResponseDto {
 
   @Field({ nullable: true })
   contractNumber?: string;
+
+  /** The client of the contract, whoever this signer is. */
+  @Field({ nullable: true })
+  clientName?: string;
 
   @Field({ nullable: true })
   contractStatus?: string;

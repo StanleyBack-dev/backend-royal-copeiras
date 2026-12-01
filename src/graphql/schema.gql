@@ -1038,6 +1038,7 @@ type GetSignatureStatusMutationResponseDto {
 
 input GetSignaturesInputDto {
   idContracts: String
+  idCustomers: String
   limit: Int = 10
   page: Int = 1
   status: SignatureStatus
@@ -1056,6 +1057,7 @@ type GetSignaturesListResponseDto {
 }
 
 type GetSignaturesResponseDto {
+  clientName: String
   contractNumber: String
   contractStatus: String
   createdAt: String!
