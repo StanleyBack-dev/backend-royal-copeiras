@@ -1,6 +1,6 @@
 import { Args, Mutation, Resolver } from "@nestjs/graphql";
 import { Field, InputType } from "@nestjs/graphql";
-import { IsUUID } from "class-validator";
+import { IsUUID } from "../../../../common/validation/is-uuid.decorator";
 import { CurrentUser } from "../../../../common/decorators/current-user.decorator";
 import { RequirePermissions } from "../../../auth/decorators/require-permissions.decorator";
 import { AuthPermission } from "../../../auth/enums/auth-permission.enum";

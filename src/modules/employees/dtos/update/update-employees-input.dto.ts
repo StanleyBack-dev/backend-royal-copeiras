@@ -1,6 +1,5 @@
 import { InputType, Field } from "@nestjs/graphql";
 import {
-  IsUUID,
   ValidateIf,
   IsOptional,
   IsString,
@@ -10,6 +9,7 @@ import {
   Matches,
   IsEnum,
 } from "class-validator";
+import { IsUUID } from "../../../../common/validation/is-uuid.decorator";
 import { EmployeeGender } from "../../enums/employee-gender.enum";
 
 @InputType()

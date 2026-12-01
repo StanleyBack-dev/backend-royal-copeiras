@@ -37,6 +37,7 @@ export class CreateUserInputDto {
   group: UserGroup = UserGroup.USER;
 
   @Field({ nullable: true })
+  @IsOptional()
   @IsUrl({}, { message: "A URL do avatar deve ser válida." })
   urlAvatar?: string;
 

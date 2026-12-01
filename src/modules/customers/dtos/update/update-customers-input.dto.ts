@@ -1,6 +1,5 @@
 import { InputType, Field } from "@nestjs/graphql";
 import {
-  IsUUID,
   IsOptional,
   IsString,
   IsEmail,
@@ -9,6 +8,7 @@ import {
   Length,
   Matches,
 } from "class-validator";
+import { IsUUID } from "../../../../common/validation/is-uuid.decorator";
 
 @InputType()
 export class UpdateCustomersInputDto {

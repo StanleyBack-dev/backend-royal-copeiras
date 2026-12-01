@@ -1,11 +1,6 @@
 import { Field, InputType } from "@nestjs/graphql";
-import {
-  IsBoolean,
-  IsOptional,
-  IsString,
-  IsUUID,
-  MaxLength,
-} from "class-validator";
+import { IsBoolean, IsOptional, IsString, MaxLength } from "class-validator";
+import { IsUUID } from "../../../../common/validation/is-uuid.decorator";
 import { PaginationInputDto } from "../../../../common/responses/dtos/pagination-input.dto";
 
 @InputType()

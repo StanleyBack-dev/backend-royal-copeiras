@@ -1,11 +1,6 @@
 import { InputType, Field } from "@nestjs/graphql";
-import {
-  IsUUID,
-  IsOptional,
-  IsString,
-  IsBoolean,
-  IsUrl,
-} from "class-validator";
+import { IsOptional, IsString, IsBoolean, IsUrl } from "class-validator";
+import { IsUUID } from "../../../../common/validation/is-uuid.decorator";
 
 @InputType()
 export class UpdateUserInputDto {

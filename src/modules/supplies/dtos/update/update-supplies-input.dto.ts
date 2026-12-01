@@ -4,10 +4,10 @@ import {
   IsNumber,
   IsOptional,
   IsString,
-  IsUUID,
   Length,
   Min,
 } from "class-validator";
+import { IsUUID } from "../../../../common/validation/is-uuid.decorator";
 
 @InputType()
 export class UpdateSuppliesInputDto {

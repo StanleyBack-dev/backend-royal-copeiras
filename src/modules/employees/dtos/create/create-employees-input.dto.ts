@@ -7,9 +7,9 @@ import {
   IsBoolean,
   Length,
   Matches,
-  IsUUID,
   IsEnum,
 } from "class-validator";
+import { IsUUID } from "../../../../common/validation/is-uuid.decorator";
 import { EmployeeGender } from "../../enums/employee-gender.enum";
 
 @InputType()
