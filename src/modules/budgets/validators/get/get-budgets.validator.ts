@@ -68,12 +68,17 @@ export class GetBudgetsValidator {
       });
     }
 
+    // Only the budget's own columns order the page: ordering by a joined item
+    // makes each item count as a row, so pages come short and the total wrong.
     const [records, total] = await queryBuilder
       .orderBy("budget.createdAt", "DESC")
-      .addOrderBy("item.sortOrder", "ASC")
       .skip(skip)
       .take(limit)
       .getManyAndCount();
+
+    for (const record of records) {
+      record.items?.sort((left, right) => left.sortOrder - right.sortOrder);
+    }
 
     return {
       items: records,
