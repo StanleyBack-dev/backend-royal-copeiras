@@ -1,5 +1,5 @@
 import { Args, Field, InputType, Mutation, Resolver } from "@nestjs/graphql";
-import { IsUUID } from "class-validator";
+import { IsUUID } from "../../../../common/validation/is-uuid.decorator";
 import { CurrentUser } from "../../../../common/decorators/current-user.decorator";
 import { SuccessResponseDto } from "../../../../common/responses/dtos/success-response.dto";
 import { RESPONSE_MESSAGES } from "../../../../common/responses/catalogs/response-messages.catalog";

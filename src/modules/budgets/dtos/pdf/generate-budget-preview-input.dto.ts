@@ -1,5 +1,6 @@
 import { Field, InputType } from "@nestjs/graphql";
-import { IsOptional, IsUUID, ValidateNested } from "class-validator";
+import { IsOptional, ValidateNested } from "class-validator";
+import { IsUUID } from "../../../../common/validation/is-uuid.decorator";
 import { Type } from "class-transformer";
 import { CreateBudgetsInputDto } from "../create/create-budgets-input.dto";
 

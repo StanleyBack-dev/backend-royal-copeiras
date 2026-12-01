@@ -11,13 +11,13 @@ import {
   IsNotEmpty,
   IsOptional,
   IsString,
-  IsUUID,
   Length,
   Matches,
   Max,
   Min,
   ValidateNested,
 } from "class-validator";
+import { IsUUID } from "../../../../common/validation/is-uuid.decorator";
 import { BudgetItemType } from "../../../budgets/enums/budget-item-type.enum";
 
 const EVENT_TIME_PATTERN = /^(?:[01]\d|2[0-3]):[0-5]\d$/;

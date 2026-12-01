@@ -10,6 +10,12 @@ export const envValidationSchema = Joi.object({
   FRONTEND_URL_WWW: Joi.string().uri().optional(),
   COOKIE_DOMAIN: Joi.string().allow("").optional(),
 
+  // === INPUT VALIDATION ===
+  // `report` only logs the inputs that break a DTO rule; `enforce` refuses them.
+  INPUT_VALIDATION_MODE: Joi.string()
+    .valid("report", "enforce")
+    .default("report"),
+
   // === BOOTSTRAP ADMIN MASTER ===
   BOOTSTRAP_ADMIN_MASTER_ENABLED: Joi.boolean()
     .truthy("true")

@@ -11,11 +11,11 @@ import {
   IsNumber,
   IsOptional,
   IsString,
-  IsUUID,
   Max,
   Min,
   ValidateNested,
 } from "class-validator";
+import { IsUUID } from "../../../../common/validation/is-uuid.decorator";
 import { Field, Float, InputType, Int } from "@nestjs/graphql";
 import { BudgetStatus } from "../../enums/budget-status.enum";
 import { CreateBudgetItemInputDto } from "./create-budget-item-input.dto";

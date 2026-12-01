@@ -6,10 +6,10 @@ import {
   IsNumber,
   IsOptional,
   IsString,
-  IsUUID,
   Min,
   ValidateNested,
 } from "class-validator";
+import { IsUUID } from "../../../../common/validation/is-uuid.decorator";
 import { Type } from "class-transformer";
 import { PaymentStatus } from "../../enums/payment-status.enum";
 import { CreatePaymentItemInputDto } from "../shared/create-payment-item-input.dto";

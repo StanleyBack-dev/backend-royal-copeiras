@@ -1,11 +1,6 @@
 import { Field, InputType } from "@nestjs/graphql";
-import {
-  IsArray,
-  IsBoolean,
-  IsEnum,
-  IsOptional,
-  IsUUID,
-} from "class-validator";
+import { IsArray, IsBoolean, IsEnum, IsOptional } from "class-validator";
+import { IsUUID } from "../../../../common/validation/is-uuid.decorator";
 import { PageAccessKey } from "../../../auth/enums/page-access-key.enum";
 
 @InputType()

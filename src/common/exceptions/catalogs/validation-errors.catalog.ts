@@ -6,6 +6,11 @@ import {
 } from "./catalog-params.type";
 
 export const validationErrors = {
+  invalidInput: {
+    code: "VALIDATION_INVALID_INPUT",
+    status: HttpStatus.BAD_REQUEST,
+    message: "Dados inválidos. Confira os campos e tente novamente.",
+  },
   invalidDate: {
     code: "VALIDATION_INVALID_DATE",
     status: HttpStatus.BAD_REQUEST,
