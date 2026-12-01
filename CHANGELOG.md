@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.58.4](https://github.com/StanleyBack-dev/backend-royal-copeiras/compare/v1.58.3...v1.58.4) (2026-12-01)
+
+
+### Bug Fixes
+
+* **signature:** allow a contract to be concluded by a chosen envelope ([f316a03](https://github.com/StanleyBack-dev/backend-royal-copeiras/commit/f316a03776c37d2978cf9bd663543a5b0653ae0e))
+* **signature:** allow a contract to be concluded by a chosen envelope ([6260636](https://github.com/StanleyBack-dev/backend-royal-copeiras/commit/62606368ea9b8dfaa8fee18baed35fbcb80e945b))
+
 ## [1.58.3](https://github.com/StanleyBack-dev/backend-royal-copeiras/compare/v1.58.2...v1.58.3) (2026-12-01)
 
 
