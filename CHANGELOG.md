@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.58.3](https://github.com/StanleyBack-dev/backend-royal-copeiras/compare/v1.58.2...v1.58.3) (2026-12-01)
+
+
+### Bug Fixes
+
+* **tests:** create the database extensions once before the specs ([a02e4dd](https://github.com/StanleyBack-dev/backend-royal-copeiras/commit/a02e4ddea798d28a584ee90018ca13fb395a4fb0))
+* **tests:** create the database extensions once before the specs ([8ae53cf](https://github.com/StanleyBack-dev/backend-royal-copeiras/commit/8ae53cff98a76e41388a1e0fa0cf19b3592ed269))
+
 ## [1.58.2](https://github.com/StanleyBack-dev/backend-royal-copeiras/compare/v1.58.1...v1.58.2) (2026-12-01)
 
 
