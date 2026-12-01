@@ -1,5 +1,15 @@
 # Changelog
 
+## [1.58.2](https://github.com/StanleyBack-dev/backend-royal-copeiras/compare/v1.58.1...v1.58.2) (2026-12-01)
+
+
+### Bug Fixes
+
+* **signature:** tie each signer to its provider id ([3f18344](https://github.com/StanleyBack-dev/backend-royal-copeiras/commit/3f18344be16fdb17ecf51fd0431e3e0db2a43f2f))
+* **signature:** tie each signer to its provider id ([257ca7f](https://github.com/StanleyBack-dev/backend-royal-copeiras/commit/257ca7f0895015bb8ae51f0399118cdcbf7c7fe0))
+* **users:** add PUBLIC_INTAKE to the page access enum ([04dc331](https://github.com/StanleyBack-dev/backend-royal-copeiras/commit/04dc3315e5a93a26d4e909bdb30d14a855426f4e))
+* **users:** add PUBLIC_INTAKE to the page access enum ([07e1c7a](https://github.com/StanleyBack-dev/backend-royal-copeiras/commit/07e1c7a009026a51677043be66ccd0bb5ae3e9e0))
+
 ## [1.58.1](https://github.com/StanleyBack-dev/backend-royal-copeiras/compare/v1.58.0...v1.58.1) (2026-11-30)
 
 
