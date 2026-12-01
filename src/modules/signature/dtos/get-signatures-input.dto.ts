@@ -11,6 +11,11 @@ export class GetSignaturesInputDto extends PaginationInputDto {
   @IsUUID()
   idContracts?: string;
 
+  @Field({ nullable: true })
+  @IsOptional()
+  @IsUUID()
+  idCustomers?: string;
+
   @Field(() => SignatureStatus, { nullable: true })
   @IsOptional()
   @IsEnum(SignatureStatus)
