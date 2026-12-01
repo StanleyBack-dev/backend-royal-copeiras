@@ -5,11 +5,11 @@ import {
   IsInt,
   IsOptional,
   IsString,
-  IsUUID,
   Max,
   Min,
   ValidateNested,
 } from "class-validator";
+import { IsUUID } from "../../../../common/validation/is-uuid.decorator";
 import { Type } from "class-transformer";
 import { ContractStatus } from "../../enums/contract-status.enum";
 import { ContractPartyInputDto } from "../shared/contract-party-input.dto";

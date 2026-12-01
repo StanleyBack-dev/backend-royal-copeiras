@@ -45,9 +45,27 @@ export class GetContractsValidator {
       });
     }
 
+    if (input.idLeads) {
+      queryBuilder.andWhere("contract.idLeads = :idLeads", {
+        idLeads: input.idLeads,
+      });
+    }
+
+    if (input.idCustomers) {
+      queryBuilder.andWhere("contract.idCustomers = :idCustomers", {
+        idCustomers: input.idCustomers,
+      });
+    }
+
     if (input.status) {
       queryBuilder.andWhere("contract.status = :status", {
         status: input.status,
+      });
+    }
+
+    if (input.statuses?.length) {
+      queryBuilder.andWhere("contract.status IN (:...statuses)", {
+        statuses: input.statuses,
       });
     }
 

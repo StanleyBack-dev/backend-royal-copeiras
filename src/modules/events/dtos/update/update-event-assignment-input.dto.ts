@@ -1,5 +1,6 @@
 import { Field, Float, InputType } from "@nestjs/graphql";
-import { IsBoolean, IsNumber, IsOptional, IsUUID, Min } from "class-validator";
+import { IsBoolean, IsNumber, IsOptional, Min } from "class-validator";
+import { IsUUID } from "../../../../common/validation/is-uuid.decorator";
 
 @InputType()
 export class UpdateEventAssignmentInputDto {

@@ -6,10 +6,10 @@ import {
   IsInt,
   IsNumber,
   IsOptional,
-  IsUUID,
   Min,
   ValidateNested,
 } from "class-validator";
+import { IsUUID } from "../../../../common/validation/is-uuid.decorator";
 import { EventStatus } from "../../enums/event-status.enum";
 import { UpdateEventExtraExpenseInputDto } from "./update-event-extra-expense-input.dto";
 

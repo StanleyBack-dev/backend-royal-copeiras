@@ -3,6 +3,7 @@ import {
   FindOptionsWhere,
   LessThanOrEqual,
   MoreThanOrEqual,
+  Raw,
   Repository,
 } from "typeorm";
 import { AppException } from "../../../../common/exceptions/app-exception";
@@ -15,6 +16,24 @@ import {
 import { PaginatedResult } from "../../../../common/responses/interfaces/response.interface";
 import { EventEntity } from "../../entities/event.entity";
 import { GetEventsInputDto } from "../../dtos/get/get-events-input.dto";
+
+const TIME_ZONE = "America/Sao_Paulo";
+
+/** Today in the company's time zone (YYYY-MM-DD). */
+function todayIso(): string {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: TIME_ZONE }).format(
+    new Date(),
+  );
+}
+
+/** The budget has an event day (YYYY-MM-DD) from today on. */
+function hasUpcomingDay() {
+  return Raw(
+    (alias) =>
+      `EXISTS (SELECT 1 FROM unnest(${alias}) AS event_day WHERE event_day >= :today)`,
+    { today: todayIso() },
+  );
+}
 
 export class GetEventsValidator {
   static async validateAndFetchRecords(
@@ -53,6 +72,10 @@ export class GetEventsValidator {
       where.idContracts = input.idContracts;
     }
 
+    if (input.idCustomers) {
+      where.idCustomers = input.idCustomers;
+    }
+
     if (input.status) {
       where.status = input.status;
     }
@@ -68,6 +91,10 @@ export class GetEventsValidator {
       where.createdAt = LessThanOrEqual(new Date(input.endDate));
     }
 
+    if (input.upcoming) {
+      where.budget = { eventDates: hasUpcomingDay() };
+    }
+
     const { page, limit, skip } = resolvePagination(input.page, input.limit);
 
     const [records, total] = await repository.findAndCount({
@@ -80,7 +107,7 @@ export class GetEventsValidator {
         assignments: { budgetItem: true, employee: true },
       },
       order: {
-        budget: { eventDates: "DESC" },
+        budget: { eventDates: input.upcoming ? "ASC" : "DESC" },
         createdAt: "DESC",
       },
       skip,

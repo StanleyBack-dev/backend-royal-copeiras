@@ -6,9 +6,9 @@ import {
   IsNumber,
   IsOptional,
   IsString,
-  IsUUID,
   Min,
 } from "class-validator";
+import { IsUUID } from "../../../../common/validation/is-uuid.decorator";
 import { BudgetItemType } from "../../enums/budget-item-type.enum";
 
 @InputType()

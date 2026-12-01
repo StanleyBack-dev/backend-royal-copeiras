@@ -5,10 +5,10 @@ import {
   IsEnum,
   IsOptional,
   IsString,
-  IsUUID,
   Length,
   Matches,
 } from "class-validator";
+import { IsUUID } from "../../../../common/validation/is-uuid.decorator";
 import { LeadStatus } from "../../enums/lead-status.enum";
 import { LeadSource } from "../../enums/lead-source.enum";
 

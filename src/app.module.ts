@@ -1,10 +1,12 @@
 // LIBS
 import { Module } from "@nestjs/common";
+import { APP_PIPE } from "@nestjs/core";
 import { GraphQLModule } from "@nestjs/graphql";
 import { ApolloDriver, ApolloDriverConfig } from "@nestjs/apollo";
 
 // INTERCEPTORS
 import { formatGraphqlError } from "./common/exceptions/graphql-error.formatter";
+import { InputValidationPipe } from "./common/validation/input-validation.pipe";
 import { RequestInfoInterceptor } from "./common/interceptors/request-info.interceptors";
 import { AuthModule } from "./modules/auth/auth.module";
 import { UsersModule } from "./modules/users/users.module";
@@ -63,6 +65,10 @@ import { RateLimitGuard } from "./common/guards/rate-limit.guard";
     IdempotencyModule,
     MaintenanceModule,
   ],
-  providers: [RateLimitGuard, RequestInfoInterceptor],
+  providers: [
+    RateLimitGuard,
+    RequestInfoInterceptor,
+    { provide: APP_PIPE, useClass: InputValidationPipe },
+  ],
 })
 export class AppModule {}

@@ -1,5 +1,6 @@
 import { Field, InputType } from "@nestjs/graphql";
-import { IsDateString, IsEnum, IsOptional, IsUUID } from "class-validator";
+import { IsArray, IsDateString, IsEnum, IsOptional } from "class-validator";
+import { IsUUID } from "../../../../common/validation/is-uuid.decorator";
 import { PaginationInputDto } from "../../../../common/responses/dtos/pagination-input.dto";
 import { ContractStatus } from "../../enums/contract-status.enum";
 
@@ -15,10 +16,27 @@ export class GetContractsInputDto extends PaginationInputDto {
   @IsUUID()
   idBudgets?: string;
 
+  @Field({ nullable: true })
+  @IsOptional()
+  @IsUUID()
+  idLeads?: string;
+
+  @Field({ nullable: true })
+  @IsOptional()
+  @IsUUID()
+  idCustomers?: string;
+
   @Field(() => ContractStatus, { nullable: true })
   @IsOptional()
   @IsEnum(ContractStatus)
   status?: ContractStatus;
+
+  /** Any of these (the lists show several statuses under one name). */
+  @Field(() => [ContractStatus], { nullable: true })
+  @IsOptional()
+  @IsArray()
+  @IsEnum(ContractStatus, { each: true })
+  statuses?: ContractStatus[];
 
   @Field({ nullable: true })
   @IsOptional()

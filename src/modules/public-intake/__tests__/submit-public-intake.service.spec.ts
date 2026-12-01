@@ -173,7 +173,7 @@ describe("SubmitPublicIntakeService", () => {
         idUsers: "operator-1",
         idLeads: "lead-1",
         budgetNumber: "ORC-2026-00099",
-        eventLocation: ["Salão de festas"],
+        eventLocation: ["Salão de Festas"],
         guestCount: [80],
         paymentMethod: "PIX",
         advancePercentage: 30,
