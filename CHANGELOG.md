@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.59.0](https://github.com/StanleyBack-dev/backend-royal-copeiras/compare/v1.58.4...v1.59.0) (2026-12-01)
+
+
+### Features
+
+* backend of the visual redesign ([0c21c01](https://github.com/StanleyBack-dev/backend-royal-copeiras/commit/0c21c010ddcba39d1640b3e53ed4d2664ad164c1))
+
 ## [1.58.4](https://github.com/StanleyBack-dev/backend-royal-copeiras/compare/v1.58.3...v1.58.4) (2026-12-01)
 
 
