@@ -5,6 +5,7 @@ import { LeadsEntity } from "../../entities/leads.entity";
 import { UpdateLeadsInputDto } from "../../dtos/update/update-leads-input.dto";
 import { LeadStatus } from "../../enums/lead-status.enum";
 import { findDuplicateLead } from "../base/lead-duplicate.util";
+import { normalizeLeadInput } from "../base/normalize-lead-input.util";
 
 const LEAD_ALLOWED_TRANSITIONS: Record<LeadStatus, LeadStatus[]> = {
   [LeadStatus.NEW]: [LeadStatus.QUALIFIED, LeadStatus.WON, LeadStatus.LOST],
@@ -16,9 +17,11 @@ const LEAD_ALLOWED_TRANSITIONS: Record<LeadStatus, LeadStatus[]> = {
 export class UpdateLeadsValidator {
   static async validateAndUpdate(
     userId: string,
-    input: UpdateLeadsInputDto,
+    rawInput: UpdateLeadsInputDto,
     leadsRepo: Repository<LeadsEntity>,
   ): Promise<LeadsEntity> {
+    const input = normalizeLeadInput(rawInput);
+
     if (!input.idLeads) {
       throw AppException.from(APP_ERRORS.leads.idRequired, undefined);
     }

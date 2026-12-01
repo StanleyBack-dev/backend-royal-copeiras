@@ -15,6 +15,8 @@ import { LeadSource } from "../../../leads/enums/lead-source.enum";
 import { LeadStatus } from "../../../leads/enums/lead-status.enum";
 import { CreateLeadsValidator } from "../../../leads/validators/create/create-leads.validator";
 import { findDuplicateLead } from "../../../leads/validators/base/lead-duplicate.util";
+import { normalizeLeadInput } from "../../../leads/validators/base/normalize-lead-input.util";
+import { toTitleCase } from "../../../../utils/text/to-title-case.util";
 import { PublicBudgetRequestNotificationEmailService } from "../../../mails/services/public-budget-request-notification-email.service";
 import { SubmitPublicIntakeInputDto } from "../../dtos/submit/submit-public-intake-input.dto";
 import { PublicIntakeCodesService } from "../public-intake-codes.service";
@@ -165,12 +167,13 @@ export class SubmitPublicIntakeService {
           document: input.document,
         });
 
-        const address = this.buildLeadAddress(input);
+        const address = normalizeLeadInput(this.buildLeadAddress(input));
 
         const createdLead = existingLead
           ? await leadsRepoTx.save(
               Object.assign(existingLead, {
-                email: existingLead.email ?? input.email,
+                name: toTitleCase(existingLead.name),
+                email: existingLead.email ?? input.email?.trim().toLowerCase(),
                 phone: existingLead.phone ?? input.phone,
                 document: existingLead.document ?? input.document,
                 // Only fill address fields the existing lead is missing.
@@ -222,7 +225,7 @@ export class SubmitPublicIntakeService {
           eventDates: input.eventDates,
           eventArrivalTimes: input.eventArrivalTimes,
           eventDepartureTimes: input.eventDepartureTimes,
-          eventLocation: input.eventLocation,
+          eventLocation: input.eventLocation.map(toTitleCase),
           guestCount: input.guestCount,
           durationHours: input.durationHours,
           // The public form doesn't ask for payment terms — default them so the
