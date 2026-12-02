@@ -40,6 +40,7 @@ export class GetContractsResponseDto implements IContract {
     dto.contractor = ContractPartyObjectType.fromSnapshot(
       entity.contractSnapshot?.contractor as ContractPartySnapshot | undefined,
     );
+    dto.eventDates = entity.budget?.eventDates;
     dto.createdAt =
       formatLocalDateTime(entity.createdAt) || String(entity.createdAt);
     dto.updatedAt =
@@ -100,6 +101,10 @@ export class GetContractsResponseDto implements IContract {
 
   @Field(() => ContractPartyObjectType, { nullable: true })
   contractor?: ContractPartyObjectType;
+
+  /** The event days of its budget (YYYY-MM-DD), when it was loaded. */
+  @Field(() => [String], { nullable: true })
+  eventDates?: string[];
 
   @Field()
   createdAt!: string;

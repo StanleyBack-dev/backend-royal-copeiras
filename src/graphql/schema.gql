@@ -705,6 +705,7 @@ type GetContractsResponseDto {
   contractor: ContractPartyObjectType
   createdAt: String!
   effectiveDate: String
+  eventDates: [String!]
   expiresAt: String
   idBudgets: String!
   idContracts: String!
@@ -821,6 +822,8 @@ type GetEventServiceLineResponseDto {
 
 input GetEventsInputDto {
   endDate: String
+  eventDateFrom: String
+  eventDateTo: String
   idContracts: String
   idCustomers: String
   idEvents: String
@@ -1037,6 +1040,7 @@ type GetSignatureStatusMutationResponseDto {
 }
 
 input GetSignaturesInputDto {
+  contractStatus: ContractStatus
   idContracts: String
   idCustomers: String
   limit: Int = 10
