@@ -136,6 +136,12 @@ export class GetSignaturesService {
       query.andWhere("signature.status = :status", { status: input.status });
     }
 
+    if (input?.contractStatus) {
+      query.andWhere("contract.status = :contractStatus", {
+        contractStatus: input.contractStatus,
+      });
+    }
+
     return query;
   }
 }
