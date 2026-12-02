@@ -19,6 +19,7 @@ export class GetContractsValidator {
     if (input.idContracts) {
       const record = await repo.findOne({
         where: { idContracts: input.idContracts },
+        relations: { budget: true },
       });
 
       if (!record) {
@@ -37,7 +38,11 @@ export class GetContractsValidator {
 
     const { page, limit, skip } = resolvePagination(input.page, input.limit);
 
-    const queryBuilder = repo.createQueryBuilder("contract");
+    // Only the event days of the budget: they tell the contracts apart.
+    const queryBuilder = repo
+      .createQueryBuilder("contract")
+      .leftJoin("contract.budget", "budget")
+      .addSelect(["budget.idBudgets", "budget.eventDates"]);
 
     if (input.idBudgets) {
       queryBuilder.andWhere("contract.idBudgets = :idBudgets", {
