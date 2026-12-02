@@ -1,5 +1,6 @@
 import { Repository } from "typeorm";
 import { AuthorizationService } from "../../auth/services/authorization.service";
+import { ContractStatus } from "../../contracts/enums/contract-status.enum";
 import { SignatureEntity } from "../entities/signature.entity";
 import { SignatureStatus } from "../enums/signature-status.enum";
 import { GetSignaturesService } from "../services/get-signatures.service";
@@ -105,6 +106,26 @@ describe("GetSignaturesService", () => {
     }
     expect(rows.andWhere).not.toHaveBeenCalled();
     expect(result.items).toHaveLength(2);
+  });
+
+  it("filters the contracts by their own status", async () => {
+    const { service, count, contracts, rows } = setup(
+      "1",
+      ["a"],
+      [signer("a1", "a")],
+    );
+
+    await service.findAll("user", {
+      contractStatus: ContractStatus.PENDING_SIGNATURE,
+    });
+
+    for (const query of [count, contracts]) {
+      expect(query.andWhere).toHaveBeenCalledWith(
+        "contract.status = :contractStatus",
+        { contractStatus: ContractStatus.PENDING_SIGNATURE },
+      );
+    }
+    expect(rows.andWhere).not.toHaveBeenCalled();
   });
 
   it("does not look for signers when no contract matches", async () => {
