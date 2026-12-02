@@ -1,5 +1,19 @@
 # Changelog
 
+## [1.60.0](https://github.com/StanleyBack-dev/backend-royal-copeiras/compare/v1.59.0...v1.60.0) (2026-12-02)
+
+
+### Features
+
+* **events:** filter the events by the days of the event ([86b4a23](https://github.com/StanleyBack-dev/backend-royal-copeiras/commit/86b4a233c8d933ce5abfdeecaa3084b5c55dc155))
+* **events:** filter the events by the days of the event ([2e03b8b](https://github.com/StanleyBack-dev/backend-royal-copeiras/commit/2e03b8bf83418cae862a23c89f65f747103c7c69))
+
+
+### Bug Fixes
+
+* **signature:** filter the signatures by the status of their contract ([a3d4dd2](https://github.com/StanleyBack-dev/backend-royal-copeiras/commit/a3d4dd270068feb8cc9d7e0ace7ffda244f79084))
+* **signature:** filter the signatures by the status of their contract ([9c0402e](https://github.com/StanleyBack-dev/backend-royal-copeiras/commit/9c0402e3e75f69e2535b944806613f2d58d05bd0))
+
 ## [1.59.0](https://github.com/StanleyBack-dev/backend-royal-copeiras/compare/v1.58.4...v1.59.0) (2026-12-01)
 
 
