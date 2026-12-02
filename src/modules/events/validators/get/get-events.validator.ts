@@ -26,12 +26,28 @@ function todayIso(): string {
   );
 }
 
-/** The budget has an event day (YYYY-MM-DD) from today on. */
-function hasUpcomingDay() {
+interface EventDayRange {
+  from?: string;
+  to?: string;
+}
+
+/**
+ * The budget has one event day (YYYY-MM-DD) inside every bound given: from
+ * today on when upcoming, and inside the chosen period.
+ */
+function hasEventDay(upcoming: boolean, range: EventDayRange) {
+  const bounds = [
+    upcoming ? "event_day >= :today" : null,
+    range.from ? "event_day >= :from" : null,
+    range.to ? "event_day <= :to" : null,
+  ].filter(Boolean);
+
+  if (bounds.length === 0) return undefined;
+
   return Raw(
     (alias) =>
-      `EXISTS (SELECT 1 FROM unnest(${alias}) AS event_day WHERE event_day >= :today)`,
-    { today: todayIso() },
+      `EXISTS (SELECT 1 FROM unnest(${alias}) AS event_day WHERE ${bounds.join(" AND ")})`,
+    { today: todayIso(), from: range.from, to: range.to },
   );
 }
 
@@ -91,9 +107,17 @@ export class GetEventsValidator {
       where.createdAt = LessThanOrEqual(new Date(input.endDate));
     }
 
-    if (input.upcoming) {
-      where.budget = { eventDates: hasUpcomingDay() };
+    const eventDay = hasEventDay(Boolean(input.upcoming), {
+      from: input.eventDateFrom,
+      to: input.eventDateTo,
+    });
+    if (eventDay) {
+      where.budget = { eventDates: eventDay };
     }
+    // A period is read from its first day on, like the upcoming ones.
+    const nearestFirst = Boolean(
+      input.upcoming || input.eventDateFrom || input.eventDateTo,
+    );
 
     const { page, limit, skip } = resolvePagination(input.page, input.limit);
 
@@ -107,7 +131,7 @@ export class GetEventsValidator {
         assignments: { budgetItem: true, employee: true },
       },
       order: {
-        budget: { eventDates: input.upcoming ? "ASC" : "DESC" },
+        budget: { eventDates: nearestFirst ? "ASC" : "DESC" },
         createdAt: "DESC",
       },
       skip,
