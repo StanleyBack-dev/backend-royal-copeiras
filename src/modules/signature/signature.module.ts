@@ -6,7 +6,6 @@ import { AssinafyHttpClient } from "./providers/assinafy-http.client";
 import { AssinafySignatureProvider } from "./providers/assinafy-signature.provider";
 import { SignatureResolver } from "./resolvers/signature.resolver";
 import { CancelSignatureRequestService } from "./services/cancel-signature-request.service";
-import { ConcludeEnvelopeService } from "./services/conclude-envelope.service";
 import { CreateSignatureRequestService } from "./services/create-signature-request.service";
 import { GetSignatureStatusService } from "./services/get-signature-status.service";
 import { SignatureRequestStoreService } from "./services/signature-request-store.service";
@@ -74,7 +73,6 @@ import { PaymentsModule } from "../payments/payments.module";
     CancelEnvelopesService,
     ReconcileEnvelopeService,
     ReconcileEnvelopesService,
-    ConcludeEnvelopeService,
     ReprocessWebhookEventsService,
     ResolveAbandonedRequestsService,
     SignatureMaintenanceService,
@@ -90,7 +88,6 @@ import { PaymentsModule } from "../payments/payments.module";
     CancelSignatureRequestService,
     CancelEnvelopesService,
     SignatureMaintenanceService,
-    ConcludeEnvelopeService,
     GetSignaturesService,
     ActivateSignedContractService,
   ],
