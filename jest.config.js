@@ -6,11 +6,10 @@ module.exports = {
   transform: {
     "^.+\\.(t|j)s$": "ts-jest",
   },
-  collectCoverageFrom: [
-    "**/modules/customers/**/*.(t|j)s",
-    "!**/node_modules/**",
-  ],
+  // The whole code; sonar-project.properties leaves out what has no logic.
+  collectCoverageFrom: ["**/*.ts", "!**/*.spec.ts", "!database/migrations/**"],
   coverageDirectory: "../coverage",
+  coverageReporters: ["lcov", "text-summary"],
   testEnvironment: "node",
   moduleNameMapper: {
     "^@/(.*)$": "<rootDir>/$1",

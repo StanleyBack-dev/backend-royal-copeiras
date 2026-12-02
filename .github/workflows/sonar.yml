@@ -1,0 +1,55 @@
+name: Sonar
+
+# Quality and security analysis at SonarQube Cloud, with the coverage of the
+# tests. Apart from ci.yml on purpose: every job there is a required check, and
+# the quality gate starts as advice; it becomes required once it is stable.
+on:
+  pull_request:
+    branches: [master, "project/**"]
+  push:
+    branches: [master]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sonar-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  sonar:
+    name: sonar
+    # Release PRs only bump the version. A fork gets no SONAR_TOKEN.
+    if: ${{ !startsWith(github.head_ref, 'release-please--') && (github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    # The same PostgreSQL as the test job of ci.yml, so the coverage counts
+    # the database tests too.
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: royal_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd pg_isready --health-interval 5s
+          --health-timeout 5s --health-retries 10
+    env:
+      TEST_DATABASE_URL: postgres://postgres:postgres@localhost:5432/royal_test
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          # The blame of every line tells new code from old.
+          fetch-depth: 0
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Tests with coverage
+        run: npm run test:cov
+      # Pinned to a commit: the step gets the token. v8.5.1.
+      - uses: SonarSource/sonarqube-scan-action@70bad232163b09d998ea0707ee80c0ec80798c16
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}

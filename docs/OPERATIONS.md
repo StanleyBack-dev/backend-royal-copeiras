@@ -23,15 +23,17 @@ schema. Add first; remove in a later deploy.
 
 ## Secrets
 
-| Where             | Names                                                                                                                       |
-| ----------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| GitHub → Actions  | `DB_*`, `BETA_DB_*`, `VERCEL_TOKEN`, `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID`, `API_URL`, `CRON_SECRET`, `RELEASE_PLEASE_TOKEN` |
-| Vercel Production | the variables of `.env.example`, with the production values                                                                 |
+| Where             | Names                                                                                                                                      |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| GitHub → Actions  | `DB_*`, `BETA_DB_*`, `VERCEL_TOKEN`, `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID`, `API_URL`, `CRON_SECRET`, `RELEASE_PLEASE_TOKEN`, `SONAR_TOKEN` |
+| Vercel Production | the variables of `.env.example`, with the production values                                                                                |
 
 - `CRON_SECRET` must be the same in both. A new value on Vercel only applies to
   the next deploy.
 - `RELEASE_PLEASE_TOKEN` is a personal fine-grained token and **expires**.
   Without it the release pull request is created, but CI does not start on it.
+- `SONAR_TOKEN` is a token of SonarQube Cloud (My Account → Security), used by
+  `.github/workflows/sonar.yml`. The analysis is not a required check yet.
 - **Leaked secret:** create a new one, update it everywhere above, deploy, and
   revoke the old one. A new `JWT_*` ends every session.
 
