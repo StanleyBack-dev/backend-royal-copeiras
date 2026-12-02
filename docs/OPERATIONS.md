@@ -71,10 +71,6 @@ repository it also turns schedules off after 60 days without activity (Actions
 
 The answer holds counts only, because the logs are public.
 
-By hand only, **Actions → Conclude envelope** concludes a pending contract by an
-envelope that is not its latest one. Without `apply` it only reports; apply after
-checking at Assinafy that the document is the one of the contract.
-
 ## Data retention (LGPD)
 
 | Data                               | Kept for                     |
