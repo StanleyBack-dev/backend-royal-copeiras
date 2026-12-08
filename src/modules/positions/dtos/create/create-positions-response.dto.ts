@@ -14,6 +14,7 @@ export class CreatePositionsResponseDto implements Omit<
     dto.idPositions = entity.idPositions;
     dto.name = entity.name;
     dto.isActive = entity.isActive;
+    dto.allocatesStaff = entity.allocatesStaff;
     dto.createdAt =
       entity.createdAt instanceof Date
         ? formatLocalDateTime(entity.createdAt) || String(entity.createdAt)
@@ -33,6 +34,9 @@ export class CreatePositionsResponseDto implements Omit<
 
   @Field()
   isActive!: boolean;
+
+  @Field()
+  allocatesStaff!: boolean;
 
   @Field()
   createdAt!: string;

@@ -11,4 +11,8 @@ export class CreatePositionsInputDto {
   @Field({ defaultValue: true })
   @IsBoolean()
   isActive: boolean = true;
+
+  @Field({ defaultValue: true })
+  @IsBoolean()
+  allocatesStaff: boolean = true;
 }

@@ -408,6 +408,7 @@ type CreatePaymentResponseDto {
 }
 
 input CreatePositionsInputDto {
+  allocatesStaff: Boolean! = true
   isActive: Boolean! = true
   name: String!
 }
@@ -420,6 +421,7 @@ type CreatePositionsMutationResponseDto {
 }
 
 type CreatePositionsResponseDto {
+  allocatesStaff: Boolean!
   createdAt: String!
   idPositions: String!
   isActive: Boolean!
@@ -994,6 +996,7 @@ type GetPositionsListResponseDto {
 }
 
 type GetPositionsResponseDto {
+  allocatesStaff: Boolean!
   createdAt: String!
   idPositions: String!
   isActive: Boolean!
@@ -1845,6 +1848,7 @@ type UpdatePaymentResponseDto {
 }
 
 input UpdatePositionsInputDto {
+  allocatesStaff: Boolean
   idPositions: String!
   isActive: Boolean
   name: String
@@ -1858,6 +1862,7 @@ type UpdatePositionsMutationResponseDto {
 }
 
 type UpdatePositionsResponseDto {
+  allocatesStaff: Boolean!
   createdAt: String!
   idPositions: String!
   isActive: Boolean!
