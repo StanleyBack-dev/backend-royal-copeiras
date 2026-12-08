@@ -3,6 +3,7 @@ export interface IPosition {
   name: string;
   normalizedName?: string;
   isActive: boolean;
+  allocatesStaff: boolean;
   createdAt: Date | string;
   updatedAt: Date | string;
 }

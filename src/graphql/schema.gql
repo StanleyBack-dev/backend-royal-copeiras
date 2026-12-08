@@ -69,6 +69,10 @@ input CloseContractWithoutSignatureInputDto {
   idContracts: String!
 }
 
+input ConfirmContractSignatureInputDto {
+  idContracts: String!
+}
+
 input ContractPartyInputDto {
   address: String
   addressCity: String
@@ -408,6 +412,7 @@ type CreatePaymentResponseDto {
 }
 
 input CreatePositionsInputDto {
+  allocatesStaff: Boolean! = true
   isActive: Boolean! = true
   name: String!
 }
@@ -420,6 +425,7 @@ type CreatePositionsMutationResponseDto {
 }
 
 type CreatePositionsResponseDto {
+  allocatesStaff: Boolean!
   createdAt: String!
   idPositions: String!
   isActive: Boolean!
@@ -518,6 +524,20 @@ enum EventStatus {
   COMPLETED
   IN_PROGRESS
   SCHEDULED
+}
+
+type FilterOptionDto {
+  description: String
+  label: String!
+  value: String!
+}
+
+enum FilterOptionsList {
+  BUDGETS
+  CONTRACTS
+  EVENTS
+  PAYMENTS
+  SIGNATURES
 }
 
 input GenerateBudgetPreviewInputDto {
@@ -959,6 +979,7 @@ input GetPaymentsInputDto {
   page: Int = 1
   startDate: String
   status: String
+  statuses: [PaymentStatus!]
 }
 
 type GetPaymentsListResponseDto {
@@ -994,6 +1015,7 @@ type GetPositionsListResponseDto {
 }
 
 type GetPositionsResponseDto {
+  allocatesStaff: Boolean!
   createdAt: String!
   idPositions: String!
   isActive: Boolean!
@@ -1176,6 +1198,13 @@ enum LeadStatus {
   WON
 }
 
+type ListFilterOptionsResponseDto {
+  budgets: [FilterOptionDto!]!
+  contracts: [FilterOptionDto!]!
+  customers: [FilterOptionDto!]!
+  leads: [FilterOptionDto!]!
+}
+
 input LoginInputDto {
   password: String!
   username: String!
@@ -1192,6 +1221,7 @@ type Mutation {
   cancelSignatureRequest(input: CancelSignatureRequestInputDto!): SuccessResponseDto!
   changeMyPassword(input: ChangePasswordInputDto!): LogoutResponseDto!
   closeContractWithoutSignature(input: CloseContractWithoutSignatureInputDto!): SuccessResponseDto!
+  confirmContractSignature(input: ConfirmContractSignatureInputDto!): SuccessResponseDto!
   createBudgets(input: CreateBudgetsInputDto!): CreateBudgetsMutationResponseDto!
   createContracts(input: CreateContractsInputDto!): CreateContractsMutationResponseDto!
   createCustomers(input: CreateCustomersInputDto!): CreateCustomersMutationResponseDto!
@@ -1314,6 +1344,7 @@ type Query {
   getUser(input: GetUserInputDto!): GetUserResponseDto!
   getUserPagePermissions(input: GetUserPagePermissionsInputDto!): UserPagePermissionsResponseDto!
   getUsers(input: GetUsersInputDto): GetUsersListResponseDto!
+  listFilterOptions(list: FilterOptionsList!): ListFilterOptionsResponseDto!
   me: GetUserResponseDto!
 }
 
@@ -1845,6 +1876,7 @@ type UpdatePaymentResponseDto {
 }
 
 input UpdatePositionsInputDto {
+  allocatesStaff: Boolean
   idPositions: String!
   isActive: Boolean
   name: String
@@ -1858,6 +1890,7 @@ type UpdatePositionsMutationResponseDto {
 }
 
 type UpdatePositionsResponseDto {
+  allocatesStaff: Boolean!
   createdAt: String!
   idPositions: String!
   isActive: Boolean!

@@ -18,4 +18,9 @@ export class UpdatePositionsInputDto {
   @IsOptional()
   @IsBoolean()
   isActive?: boolean;
+
+  @Field({ nullable: true })
+  @IsOptional()
+  @IsBoolean()
+  allocatesStaff?: boolean;
 }

@@ -37,6 +37,14 @@ export class PositionsEntity implements IPosition {
   @Column({ name: "is_active", type: "boolean", default: true })
   isActive!: boolean;
 
+  /**
+   * Whether a budget line of this position puts people on the event. Billed
+   * services that are not people (bathroom kits, bins, extra hours...) are
+   * charged to the client but get no staffing slot.
+   */
+  @Column({ name: "allocates_staff", type: "boolean", default: true })
+  allocatesStaff!: boolean;
+
   @OneToMany(() => EmployeesEntity, (employee) => employee.position)
   employees?: EmployeesEntity[];
 

@@ -127,6 +127,10 @@ export const RESPONSE_MESSAGES = {
       code: "CONTRACT_CLOSED_WITHOUT_SIGNATURE",
       message: "Contrato encerrado sem assinatura com sucesso.",
     },
+    signatureConfirmed: {
+      code: "CONTRACT_SIGNATURE_CONFIRMED",
+      message: "Assinatura do contrato confirmada com sucesso.",
+    },
   },
   signatures: {
     listed: {
