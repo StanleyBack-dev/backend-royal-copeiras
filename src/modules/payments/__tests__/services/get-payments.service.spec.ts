@@ -1,4 +1,4 @@
-import { Repository } from "typeorm";
+import { In, Repository } from "typeorm";
 import { AuthPermission } from "../../../auth/enums/auth-permission.enum";
 import { AuthorizationService } from "../../../auth/services/authorization.service";
 import { PaymentsEntity } from "../../entities/payments.entity";
@@ -92,5 +92,38 @@ describe("GetPaymentsService", () => {
     const result = await service.getByLead(userId, "lead-1");
 
     expect(result).toHaveLength(1);
+  });
+  describe("findAll", () => {
+    function setupList() {
+      const { service, paymentsRepository } = makeService();
+      const findAndCount = jest.fn().mockResolvedValue([[paymentEntity], 1]);
+      Object.assign(paymentsRepository, { findAndCount });
+      return { service, findAndCount };
+    }
+
+    it("filters by any of the given statuses", async () => {
+      const { service, findAndCount } = setupList();
+
+      await service.findAll(userId, {
+        statuses: [PaymentStatus.PENDING, PaymentStatus.PARTIAL],
+      });
+
+      expect(findAndCount.mock.calls[0][0].where.status).toEqual(
+        In([PaymentStatus.PENDING, PaymentStatus.PARTIAL]),
+      );
+    });
+
+    it("prefers a single status over the list", async () => {
+      const { service, findAndCount } = setupList();
+
+      await service.findAll(userId, {
+        status: PaymentStatus.PAID,
+        statuses: [PaymentStatus.PENDING],
+      });
+
+      expect(findAndCount.mock.calls[0][0].where.status).toBe(
+        PaymentStatus.PAID,
+      );
+    });
   });
 });

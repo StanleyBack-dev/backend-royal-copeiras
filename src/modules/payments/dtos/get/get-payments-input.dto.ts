@@ -1,5 +1,13 @@
 import { InputType, Field, Int } from "@nestjs/graphql";
-import { IsOptional, IsInt, Min, IsString } from "class-validator";
+import {
+  IsArray,
+  IsEnum,
+  IsInt,
+  IsOptional,
+  IsString,
+  Min,
+} from "class-validator";
+import { PaymentStatus } from "../../enums/payment-status.enum";
 
 @InputType()
 export class GetPaymentsInputDto {
@@ -19,6 +27,12 @@ export class GetPaymentsInputDto {
   @IsOptional()
   @IsString()
   status?: string;
+
+  @Field(() => [PaymentStatus], { nullable: true })
+  @IsOptional()
+  @IsArray()
+  @IsEnum(PaymentStatus, { each: true })
+  statuses?: PaymentStatus[];
 
   @Field({ nullable: true })
   @IsOptional()
