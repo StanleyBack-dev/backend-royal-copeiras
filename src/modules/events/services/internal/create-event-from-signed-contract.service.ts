@@ -105,13 +105,13 @@ export class CreateEventFromSignedContractService {
 
     const assignments: EventAssignmentEntity[] = [];
     // Only staffing lines need people on the event: material/consumable lines
-    // (SUPPLY) and positions that are not people (bathroom kits, bins...) are
-    // billed to the client but never get an allocation slot.
+    // (SUPPLY), lines without a position (e.g. extra hours) and positions that
+    // are not people are billed to the client but never get a slot.
     const sortedItems = (budget.items ?? [])
       .filter(
         (item) =>
           item.itemType !== BudgetItemType.SUPPLY &&
-          item.position?.allocatesStaff !== false,
+          item.position?.allocatesStaff === true,
       )
       .sort((left, right) => left.sortOrder - right.sortOrder);
 

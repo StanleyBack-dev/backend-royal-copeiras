@@ -15,6 +15,7 @@ function buildItem(overrides: Partial<BudgetItemsEntity>): BudgetItemsEntity {
     itemType: BudgetItemType.LABOR,
     quantity: 1,
     sortOrder: 0,
+    position: Object.assign(new PositionsEntity(), { allocatesStaff: true }),
     ...overrides,
   });
 }
@@ -109,6 +110,24 @@ describe("CreateEventFromSignedContractService", () => {
       .calls[0][0] as unknown as EventAssignmentEntity[];
     expect(saved).toHaveLength(2);
     expect(saved.every((slot) => slot.idBudgetItems === "copeiras")).toBe(true);
+  });
+
+  it("creates no slot for a line without position", async () => {
+    budget.items = [
+      buildItem({ idBudgetItems: "copeiras", quantity: 1 }),
+      buildItem({
+        idBudgetItems: "horas-extras",
+        quantity: 3,
+        position: undefined,
+      }),
+    ];
+
+    await service.execute("contract-1");
+
+    const saved = eventAssignmentsRepository.save.mock
+      .calls[0][0] as unknown as EventAssignmentEntity[];
+    expect(saved).toHaveLength(1);
+    expect(saved[0].idBudgetItems).toBe("copeiras");
   });
 
   it("does not create allocations when the budget only has supplies", async () => {

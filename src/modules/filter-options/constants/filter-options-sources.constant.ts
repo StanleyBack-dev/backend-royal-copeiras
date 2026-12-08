@@ -12,6 +12,7 @@ export interface FilterOptionsSource {
   customerIds?: string;
   budgetIds?: string;
   contractIds?: string;
+  eventIds?: string;
 }
 
 // The signatures list finds a pending contract's customer by the document of
@@ -33,6 +34,7 @@ export const FILTER_OPTIONS_SOURCES: Record<
   [FilterOptionsList.BUDGETS]: {
     permission: AuthPermission.READ_BUDGETS,
     leadIds: "SELECT idtb_leads FROM tb_budgets",
+    budgetIds: "SELECT idtb_budgets FROM tb_budgets",
     contractIds:
       "SELECT idtb_contracts FROM tb_contracts WHERE idtb_budgets IS NOT NULL",
   },
@@ -47,6 +49,7 @@ export const FILTER_OPTIONS_SOURCES: Record<
     permission: AuthPermission.READ_BUDGETS,
     customerIds: "SELECT idtb_customers FROM tb_events",
     contractIds: "SELECT idtb_contracts FROM tb_events",
+    eventIds: "SELECT idtb_events FROM tb_events",
   },
   [FilterOptionsList.PAYMENTS]: {
     permission: AuthPermission.MANAGE_BUDGETS,
