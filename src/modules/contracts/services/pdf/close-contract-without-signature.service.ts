@@ -9,6 +9,18 @@ import { CancelEnvelopesService } from "../../../signature/services/cancel-envel
 import { ContractStatus } from "../../enums/contract-status.enum";
 import { ContractsEntity } from "../../entities/contracts.entity";
 
+/**
+ * Contracts that may be closed without signature: the ones not sent yet, the
+ * ones still waiting for signatures (old cases the client will never sign)
+ * and the ones whose envelope expired or was rejected.
+ */
+const CLOSABLE_STATUSES = [
+  ContractStatus.GENERATED,
+  ContractStatus.PENDING_SIGNATURE,
+  ContractStatus.EXPIRED,
+  ContractStatus.REJECTED,
+];
+
 export interface CloseContractWithoutSignatureInput {
   idContracts: string;
 }
@@ -44,11 +56,7 @@ export class CloseContractWithoutSignatureService {
         throw AppException.from(APP_ERRORS.contracts.notFound, undefined);
       }
 
-      if (
-        ![ContractStatus.GENERATED, ContractStatus.PENDING_SIGNATURE].includes(
-          contract.status,
-        )
-      ) {
+      if (!CLOSABLE_STATUSES.includes(contract.status)) {
         throw AppException.from(
           APP_ERRORS.contracts.invalidStatusTransition,
           undefined,
