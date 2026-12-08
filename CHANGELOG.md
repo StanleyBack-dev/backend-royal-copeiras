@@ -1,5 +1,14 @@
 # Changelog
 
+## [1.62.0](https://github.com/StanleyBack-dev/backend-royal-copeiras/compare/v1.61.0...v1.62.0) (2026-12-08)
+
+
+### Features
+
+* budget and event filters, material positions moved to supplies ([0ab455b](https://github.com/StanleyBack-dev/backend-royal-copeiras/commit/0ab455bd405aa4753259d087e8d269781781937e))
+* **filter-options:** offer budgets and events as filter options ([2bbbb2b](https://github.com/StanleyBack-dev/backend-royal-copeiras/commit/2bbbb2bd6fde342bd1c7f2cba48c36e6f8f8b411))
+* **supplies:** move the material positions to the supplies catalog ([c8800f9](https://github.com/StanleyBack-dev/backend-royal-copeiras/commit/c8800f9550117b3fd5e56858bf82017c130b9bdd))
+
 ## [1.61.0](https://github.com/StanleyBack-dev/backend-royal-copeiras/compare/v1.60.0...v1.61.0) (2026-12-08)
 
 
