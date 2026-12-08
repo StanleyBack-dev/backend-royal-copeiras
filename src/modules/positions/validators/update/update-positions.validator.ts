@@ -46,6 +46,10 @@ export class UpdatePositionsValidator extends PositionsBaseValidator {
       record.isActive = input.isActive;
     }
 
+    if (input.allocatesStaff !== undefined) {
+      record.allocatesStaff = input.allocatesStaff;
+    }
+
     return positionsRepo.save(record);
   }
 }

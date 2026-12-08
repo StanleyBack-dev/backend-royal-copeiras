@@ -2,6 +2,7 @@ import { Repository } from "typeorm";
 import { BudgetItemsEntity } from "../../../budgets/entities/budget-items.entity";
 import { BudgetsEntity } from "../../../budgets/entities/budgets.entity";
 import { BudgetItemType } from "../../../budgets/enums/budget-item-type.enum";
+import { PositionsEntity } from "../../../positions/entities/positions.entity";
 import { ContractsEntity } from "../../../contracts/entities/contracts.entity";
 import { ContractStatus } from "../../../contracts/enums/contract-status.enum";
 import { EventAssignmentEntity } from "../../entities/event-assignment.entity";
@@ -73,6 +74,32 @@ describe("CreateEventFromSignedContractService", () => {
         itemType: BudgetItemType.SUPPLY,
         quantity: 4,
         sortOrder: 1,
+      }),
+    ];
+
+    await service.execute("contract-1");
+
+    const saved = eventAssignmentsRepository.save.mock
+      .calls[0][0] as unknown as EventAssignmentEntity[];
+    expect(saved).toHaveLength(2);
+    expect(saved.every((slot) => slot.idBudgetItems === "copeiras")).toBe(true);
+  });
+
+  it("creates no slot for a position that does not allocate staff", async () => {
+    budget.items = [
+      buildItem({
+        idBudgetItems: "copeiras",
+        quantity: 2,
+        position: Object.assign(new PositionsEntity(), {
+          allocatesStaff: true,
+        }),
+      }),
+      buildItem({
+        idBudgetItems: "kits-banheiro",
+        quantity: 3,
+        position: Object.assign(new PositionsEntity(), {
+          allocatesStaff: false,
+        }),
       }),
     ];
 

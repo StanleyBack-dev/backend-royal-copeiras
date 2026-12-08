@@ -26,6 +26,7 @@ export class CreatePositionsValidator extends PositionsBaseValidator {
       name: input.name.trim(),
       normalizedName,
       isActive: input.isActive,
+      allocatesStaff: input.allocatesStaff,
     });
 
     return positionsRepo.save(created);

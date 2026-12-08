@@ -81,7 +81,7 @@ export class CreateEventFromSignedContractService {
 
     const budget = await budgetsRepo.findOne({
       where: { idBudgets: contract.idBudgets },
-      relations: { items: true },
+      relations: { items: { position: true } },
     });
 
     if (!budget) {
@@ -104,10 +104,15 @@ export class CreateEventFromSignedContractService {
     );
 
     const assignments: EventAssignmentEntity[] = [];
-    // Only staffing lines need people on the event; material/consumable lines
-    // (SUPPLY) are billed to the client but never get an allocation slot.
+    // Only staffing lines need people on the event: material/consumable lines
+    // (SUPPLY) and positions that are not people (bathroom kits, bins...) are
+    // billed to the client but never get an allocation slot.
     const sortedItems = (budget.items ?? [])
-      .filter((item) => item.itemType !== BudgetItemType.SUPPLY)
+      .filter(
+        (item) =>
+          item.itemType !== BudgetItemType.SUPPLY &&
+          item.position?.allocatesStaff !== false,
+      )
       .sort((left, right) => left.sortOrder - right.sortOrder);
 
     for (const item of sortedItems) {
