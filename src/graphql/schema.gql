@@ -69,6 +69,10 @@ input CloseContractWithoutSignatureInputDto {
   idContracts: String!
 }
 
+input ConfirmContractSignatureInputDto {
+  idContracts: String!
+}
+
 input ContractPartyInputDto {
   address: String
   addressCity: String
@@ -1217,6 +1221,7 @@ type Mutation {
   cancelSignatureRequest(input: CancelSignatureRequestInputDto!): SuccessResponseDto!
   changeMyPassword(input: ChangePasswordInputDto!): LogoutResponseDto!
   closeContractWithoutSignature(input: CloseContractWithoutSignatureInputDto!): SuccessResponseDto!
+  confirmContractSignature(input: ConfirmContractSignatureInputDto!): SuccessResponseDto!
   createBudgets(input: CreateBudgetsInputDto!): CreateBudgetsMutationResponseDto!
   createContracts(input: CreateContractsInputDto!): CreateContractsMutationResponseDto!
   createCustomers(input: CreateCustomersInputDto!): CreateCustomersMutationResponseDto!

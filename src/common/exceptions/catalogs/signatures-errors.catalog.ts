@@ -29,6 +29,12 @@ export const signaturesErrors = {
     message:
       "O documento ja foi assinado por todos e nao pode mais ser cancelado.",
   },
+  noCompletedEnvelope: {
+    code: "SIGNATURES_NO_COMPLETED_ENVELOPE",
+    status: HttpStatus.CONFLICT,
+    message:
+      "Nenhum envio deste contrato foi assinado por todos. Use Encerrar sem assinatura.",
+  },
   webhookNotReady: {
     code: "SIGNATURES_WEBHOOK_NOT_READY",
     status: HttpStatus.SERVICE_UNAVAILABLE,
