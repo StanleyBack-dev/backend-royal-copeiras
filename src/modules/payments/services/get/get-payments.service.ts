@@ -1,6 +1,12 @@
 import { Injectable } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
-import { Repository, Between, MoreThanOrEqual, LessThanOrEqual } from "typeorm";
+import {
+  Repository,
+  Between,
+  In,
+  MoreThanOrEqual,
+  LessThanOrEqual,
+} from "typeorm";
 import { PaymentsEntity } from "../../entities/payments.entity";
 import { GetPaymentResponseDto } from "../../dtos/get/get-payment-response.dto";
 import { GetPaymentsInputDto } from "../../dtos/get/get-payments-input.dto";
@@ -43,6 +49,8 @@ export class GetPaymentsService {
       Object.values(PaymentStatus).includes(input.status as PaymentStatus)
     ) {
       where.status = input.status;
+    } else if (input?.statuses?.length) {
+      where.status = In(input.statuses);
     }
 
     if (input?.startDate && input?.endDate) {

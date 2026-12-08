@@ -959,6 +959,7 @@ input GetPaymentsInputDto {
   page: Int = 1
   startDate: String
   status: String
+  statuses: [PaymentStatus!]
 }
 
 type GetPaymentsListResponseDto {
