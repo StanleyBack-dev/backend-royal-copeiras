@@ -522,6 +522,20 @@ enum EventStatus {
   SCHEDULED
 }
 
+type FilterOptionDto {
+  description: String
+  label: String!
+  value: String!
+}
+
+enum FilterOptionsList {
+  BUDGETS
+  CONTRACTS
+  EVENTS
+  PAYMENTS
+  SIGNATURES
+}
+
 input GenerateBudgetPreviewInputDto {
   budgetNumber: String
   draft: CreateBudgetsInputDto
@@ -1180,6 +1194,13 @@ enum LeadStatus {
   WON
 }
 
+type ListFilterOptionsResponseDto {
+  budgets: [FilterOptionDto!]!
+  contracts: [FilterOptionDto!]!
+  customers: [FilterOptionDto!]!
+  leads: [FilterOptionDto!]!
+}
+
 input LoginInputDto {
   password: String!
   username: String!
@@ -1318,6 +1339,7 @@ type Query {
   getUser(input: GetUserInputDto!): GetUserResponseDto!
   getUserPagePermissions(input: GetUserPagePermissionsInputDto!): UserPagePermissionsResponseDto!
   getUsers(input: GetUsersInputDto): GetUsersListResponseDto!
+  listFilterOptions(list: FilterOptionsList!): ListFilterOptionsResponseDto!
   me: GetUserResponseDto!
 }
 
