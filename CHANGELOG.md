@@ -1,5 +1,20 @@
 # Changelog
 
+## [1.61.0](https://github.com/StanleyBack-dev/backend-royal-copeiras/compare/v1.60.0...v1.61.0) (2026-12-08)
+
+
+### Features
+
+* **contracts:** close or confirm old contracts left unsigned ([ff5271d](https://github.com/StanleyBack-dev/backend-royal-copeiras/commit/ff5271d20845ab7448b513b4b7e25f49e81e37a2))
+* **contracts:** close or confirm old contracts left unsigned ([aca518f](https://github.com/StanleyBack-dev/backend-royal-copeiras/commit/aca518f3e4634475138185d35514fac4e63a4965))
+* **filter-options:** offer only the records a list can be filtered by ([9f3db04](https://github.com/StanleyBack-dev/backend-royal-copeiras/commit/9f3db0495bc5342468cc2212f91adb58a2ec1076))
+* **filter-options:** offer only the records a list can be filtered by ([c0b7948](https://github.com/StanleyBack-dev/backend-royal-copeiras/commit/c0b7948e65fca647f3ad77d5bbc4f799fc1e9ece))
+* list filters and business rules for events and old contracts ([35881bf](https://github.com/StanleyBack-dev/backend-royal-copeiras/commit/35881bf40767a7df47ec067b7fbf5ab8d40bce2d))
+* **payments:** filter the payment list by several statuses ([747d178](https://github.com/StanleyBack-dev/backend-royal-copeiras/commit/747d178fc4b32a7b161ec662af725f4dc342857a))
+* **payments:** filter the payment list by several statuses ([18b0fb1](https://github.com/StanleyBack-dev/backend-royal-copeiras/commit/18b0fb11359efafbe38e79583e27016987f04216))
+* **positions:** mark which positions put staff on the event ([fa11dec](https://github.com/StanleyBack-dev/backend-royal-copeiras/commit/fa11dec66593145d6dd9756eb416cac434874a5a))
+* **positions:** mark which positions put staff on the event ([37970fd](https://github.com/StanleyBack-dev/backend-royal-copeiras/commit/37970fd732f7a23abbec5c2f0a2955c14d014414))
+
 ## [1.60.0](https://github.com/StanleyBack-dev/backend-royal-copeiras/compare/v1.59.0...v1.60.0) (2026-12-02)
 
 
