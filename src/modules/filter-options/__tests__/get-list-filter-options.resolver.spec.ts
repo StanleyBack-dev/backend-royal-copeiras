@@ -5,7 +5,13 @@ import { GetListFilterOptionsService } from "../services/get-list-filter-options
 
 describe("GetListFilterOptionsResolver", () => {
   it("asks the service for the options of the list, as the user", async () => {
-    const options = { leads: [], customers: [], budgets: [], contracts: [] };
+    const options = {
+      leads: [],
+      customers: [],
+      budgets: [],
+      contracts: [],
+      events: [],
+    };
     const execute = jest.fn().mockResolvedValue(options);
     const resolver = new GetListFilterOptionsResolver({
       execute,

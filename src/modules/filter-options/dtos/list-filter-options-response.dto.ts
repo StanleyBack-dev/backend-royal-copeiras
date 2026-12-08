@@ -18,4 +18,7 @@ export class ListFilterOptionsResponseDto {
 
   @Field(() => [FilterOptionDto])
   contracts!: FilterOptionDto[];
+
+  @Field(() => [FilterOptionDto])
+  events!: FilterOptionDto[];
 }

@@ -32,6 +32,14 @@ const OPTION_QUERIES = {
     SELECT idtb_contracts AS value, contract_number AS label, NULL AS description
     FROM tb_contracts WHERE idtb_contracts IN (${ids})
     ORDER BY contract_number DESC`,
+  // The customer tells apart events that only differ by number.
+  events: (ids: string) => `
+    SELECT e.idtb_events AS value, e.event_number AS label,
+      c.name AS description
+    FROM tb_events e
+    LEFT JOIN tb_customers c ON c.idtb_customers = e.idtb_customers
+    WHERE e.idtb_events IN (${ids})
+    ORDER BY e.event_number DESC`,
 };
 
 @Injectable()
@@ -51,14 +59,15 @@ export class GetListFilterOptionsService {
       source.permission,
     );
 
-    const [leads, customers, budgets, contracts] = await Promise.all([
+    const [leads, customers, budgets, contracts, events] = await Promise.all([
       this.options(OPTION_QUERIES.leads, source.leadIds),
       this.options(OPTION_QUERIES.customers, source.customerIds),
       this.options(OPTION_QUERIES.budgets, source.budgetIds),
       this.options(OPTION_QUERIES.contracts, source.contractIds),
+      this.options(OPTION_QUERIES.events, source.eventIds),
     ]);
 
-    return { leads, customers, budgets, contracts };
+    return { leads, customers, budgets, contracts, events };
   }
 
   private async options(

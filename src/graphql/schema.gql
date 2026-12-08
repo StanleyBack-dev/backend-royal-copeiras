@@ -1202,6 +1202,7 @@ type ListFilterOptionsResponseDto {
   budgets: [FilterOptionDto!]!
   contracts: [FilterOptionDto!]!
   customers: [FilterOptionDto!]!
+  events: [FilterOptionDto!]!
   leads: [FilterOptionDto!]!
 }
 

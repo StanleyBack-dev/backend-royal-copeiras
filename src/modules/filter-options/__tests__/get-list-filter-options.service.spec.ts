@@ -44,12 +44,25 @@ describe("GetListFilterOptionsService", () => {
     ]);
   });
 
+  it("offers every budget on the budgets list", async () => {
+    const { service, query } = setup();
+
+    const result = await service.execute("user", FilterOptionsList.BUDGETS);
+
+    const sql = query.mock.calls.map(([text]) => String(text)).join("\n");
+    expect(sql).toContain("SELECT idtb_budgets FROM tb_budgets");
+    expect(result.budgets).toHaveLength(1);
+    expect(result.customers).toEqual([]);
+  });
+
   it("does not query the kinds the list has no filter for", async () => {
     const { service, query } = setup();
 
     const result = await service.execute("user", FilterOptionsList.EVENTS);
 
-    expect(query).toHaveBeenCalledTimes(2);
+    expect(query).toHaveBeenCalledTimes(3);
+    expect(String(query.mock.calls[2][0])).toContain("FROM tb_events e");
+    expect(result.events).toHaveLength(1);
     expect(result.leads).toEqual([]);
     expect(result.budgets).toEqual([]);
   });
