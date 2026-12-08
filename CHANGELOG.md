@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.62.1](https://github.com/StanleyBack-dev/backend-royal-copeiras/compare/v1.62.0...v1.62.1) (2026-12-08)
+
+
+### Bug Fixes
+
+* **positions:** delete the material positions left inactive ([12a84a6](https://github.com/StanleyBack-dev/backend-royal-copeiras/commit/12a84a6d1807785510458163a14a77822125d9b0))
+* **positions:** delete the material positions left inactive ([c6176e5](https://github.com/StanleyBack-dev/backend-royal-copeiras/commit/c6176e5f85b6cbea4a4b1e037844c82bfafa01a9))
+
 ## [1.62.0](https://github.com/StanleyBack-dev/backend-royal-copeiras/compare/v1.61.0...v1.62.0) (2026-12-08)
 
 
