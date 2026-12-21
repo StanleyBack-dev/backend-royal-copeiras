@@ -222,6 +222,10 @@ export const RESPONSE_MESSAGES = {
       code: "EVENT_ROSTER_ENTRY_UPDATED",
       message: "Escala atualizada com sucesso.",
     },
+    rosterEmailSent: {
+      code: "EVENT_ROSTER_EMAIL_SENT",
+      message: "Lista de pré-evento enviada por e-mail.",
+    },
     rosterApplied: {
       code: "EVENT_ROSTER_APPLIED",
       message: "Lista de pré-evento aplicada à equipe.",
