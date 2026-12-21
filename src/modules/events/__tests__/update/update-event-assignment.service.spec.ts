@@ -5,6 +5,8 @@ import { BudgetItemsEntity } from "../../../budgets/entities/budget-items.entity
 import { EmployeesEntity } from "../../../employees/entities/employees.entity";
 import { EmployeeGender } from "../../../employees/enums/employee-gender.enum";
 import { EventAssignmentEntity } from "../../entities/event-assignment.entity";
+import { EventEntity } from "../../entities/event.entity";
+import { EventStatus } from "../../enums/event-status.enum";
 import { UpdateEventAssignmentService } from "../../services/update/update-event-assignment.service";
 
 function buildAssignment(
@@ -117,5 +119,22 @@ describe("UpdateEventAssignmentService", () => {
     });
 
     expect(result.overtimeHourlyPayment).toBe(42);
+  });
+
+  it("rejects changes to a slot of a canceled event", async () => {
+    assignmentsRepository.findOne.mockResolvedValueOnce(
+      buildAssignment({
+        event: { status: EventStatus.CANCELED } as EventEntity,
+      }),
+    );
+
+    await expect(
+      service.execute("user-1", {
+        idEventAssignments: "assignment-1",
+        idEmployees: "employee-1",
+        employeePayment: 150,
+      }),
+    ).rejects.toThrow(eventsErrors.assignmentLocked.message);
+    expect(assignmentsRepository.save).not.toHaveBeenCalled();
   });
 });
