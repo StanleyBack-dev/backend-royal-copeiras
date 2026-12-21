@@ -23,6 +23,8 @@ import { GetEventRosterResolver } from "./resolvers/get/get-event-roster.resolve
 import { AddEventRosterEntryResolver } from "./resolvers/create/add-event-roster-entry.resolver";
 import { UpdateEventRosterEntryResolver } from "./resolvers/update/update-event-roster-entry.resolver";
 import { RemoveEventRosterEntryResolver } from "./resolvers/delete/remove-event-roster-entry.resolver";
+import { ApplyEventRosterService } from "./services/update/apply-event-roster.service";
+import { ApplyEventRosterResolver } from "./resolvers/update/apply-event-roster.resolver";
 
 @Module({
   imports: [
@@ -53,6 +55,8 @@ import { RemoveEventRosterEntryResolver } from "./resolvers/delete/remove-event-
     AddEventRosterEntryResolver,
     UpdateEventRosterEntryResolver,
     RemoveEventRosterEntryResolver,
+    ApplyEventRosterService,
+    ApplyEventRosterResolver,
   ],
   exports: [
     CreateEventFromSignedContractService,

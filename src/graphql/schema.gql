@@ -33,6 +33,26 @@ type AdminUpdateUserAccessResponseDto {
   updatedAt: DateTime!
 }
 
+input ApplyEventRosterInputDto {
+  idEvents: String!
+}
+
+type ApplyEventRosterMutationResponseDto {
+  code: String
+  data: ApplyEventRosterResponseDto!
+  message: String
+  success: Boolean!
+}
+
+type ApplyEventRosterResponseDto {
+  alreadyInSlots: Int!
+  filledSlots: Int!
+  idEvents: String!
+  openSlots: Int!
+  skippedInactive: Int!
+  withoutSlot: Int!
+}
+
 type AuthSessionResponseDto {
   authenticated: Boolean!
   mustChangePassword: Boolean!
@@ -1276,6 +1296,7 @@ type LogoutResponseDto {
 type Mutation {
   addEventRosterEntry(input: AddEventRosterEntryInputDto!): EventRosterEntryMutationResponseDto!
   adminUpdateUserAccess(input: AdminUpdateUserAccessInputDto!): AdminUpdateUserAccessMutationResponseDto!
+  applyEventRoster(input: ApplyEventRosterInputDto!): ApplyEventRosterMutationResponseDto!
   cancelSignatureRequest(input: CancelSignatureRequestInputDto!): SuccessResponseDto!
   changeMyPassword(input: ChangePasswordInputDto!): LogoutResponseDto!
   closeContractWithoutSignature(input: CloseContractWithoutSignatureInputDto!): SuccessResponseDto!
