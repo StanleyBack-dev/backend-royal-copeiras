@@ -2,6 +2,14 @@
 # GENERATED FILE (npm run schema:generate) — do not edit
 # ------------------------------------------------------
 
+input AddEventRosterEntryInputDto {
+  idBudgetItems: String!
+  idEmployees: String!
+  idEvents: String!
+  isReserve: Boolean
+  notes: String
+}
+
 input AdminUpdateUserAccessInputDto {
   group: UserGroup
   idUsers: String!
@@ -23,6 +31,26 @@ type AdminUpdateUserAccessResponseDto {
   inactivatedAt: DateTime
   status: Boolean!
   updatedAt: DateTime!
+}
+
+input ApplyEventRosterInputDto {
+  idEvents: String!
+}
+
+type ApplyEventRosterMutationResponseDto {
+  code: String
+  data: ApplyEventRosterResponseDto!
+  message: String
+  success: Boolean!
+}
+
+type ApplyEventRosterResponseDto {
+  alreadyInSlots: Int!
+  filledSlots: Int!
+  idEvents: String!
+  openSlots: Int!
+  skippedInactive: Int!
+  withoutSlot: Int!
 }
 
 type AuthSessionResponseDto {
@@ -519,6 +547,37 @@ enum EventExtraExpenseCategory {
   TRANSPORT
 }
 
+type EventRosterEntryMutationResponseDto {
+  code: String
+  data: EventRosterEntryResponseDto!
+  message: String
+  success: Boolean!
+}
+
+type EventRosterEntryResponseDto {
+  budgetItemDescription: String
+  createdAt: String!
+  employeeEmail: String
+  employeeName: String
+  employeePhone: String
+  eventDateIndex: Int!
+  idBudgetItems: String!
+  idEmployees: String!
+  idEventRosterEntries: String!
+  idEvents: String!
+  isReserve: Boolean!
+  notes: String
+  positionName: String
+  status: EventRosterStatus!
+  updatedAt: String!
+}
+
+enum EventRosterStatus {
+  CONFIRMED
+  DECLINED
+  INVITED
+}
+
 enum EventStatus {
   CANCELED
   COMPLETED
@@ -822,12 +881,29 @@ type GetEventAssignmentResponseDto {
   idEventAssignments: String!
   isActive: Boolean!
   overtimeHourlyPayment: Float!
+  requiredGender: EmployeeGender
   updatedAt: String!
 }
 
 type GetEventExtraExpenseResponseDto {
   amount: Float!
   category: EventExtraExpenseCategory!
+}
+
+input GetEventRosterInputDto {
+  idEvents: String!
+}
+
+type GetEventRosterQueryResponseDto {
+  code: String
+  data: GetEventRosterResponseDto!
+  message: String
+  success: Boolean!
+}
+
+type GetEventRosterResponseDto {
+  entries: [EventRosterEntryResponseDto!]!
+  idEvents: String!
 }
 
 type GetEventServiceLineResponseDto {
@@ -1218,7 +1294,9 @@ type LogoutResponseDto {
 }
 
 type Mutation {
+  addEventRosterEntry(input: AddEventRosterEntryInputDto!): EventRosterEntryMutationResponseDto!
   adminUpdateUserAccess(input: AdminUpdateUserAccessInputDto!): AdminUpdateUserAccessMutationResponseDto!
+  applyEventRoster(input: ApplyEventRosterInputDto!): ApplyEventRosterMutationResponseDto!
   cancelSignatureRequest(input: CancelSignatureRequestInputDto!): SuccessResponseDto!
   changeMyPassword(input: ChangePasswordInputDto!): LogoutResponseDto!
   closeContractWithoutSignature(input: CloseContractWithoutSignatureInputDto!): SuccessResponseDto!
@@ -1240,11 +1318,13 @@ type Mutation {
   login(input: LoginInputDto!): AuthSessionResponseDto!
   logout: LogoutResponseDto!
   refreshAuthSession: AuthSessionResponseDto!
+  removeEventRosterEntry(input: RemoveEventRosterEntryInputDto!): SuccessResponseDto!
   requestPasswordRecovery(input: RequestPasswordRecoveryInputDto!): LogoutResponseDto!
   resetPasswordWithRecovery(input: ResetPasswordWithRecoveryInputDto!): LogoutResponseDto!
   sendBudgetEmail(input: SendBudgetEmailInputDto!): SuccessResponseDto!
   sendContractEmail(input: SendContractEmailInputDto!): SuccessResponseDto!
   sendContractSignatureRequest(input: SendContractSignatureRequestInputDto!): SuccessResponseDto!
+  sendEventRosterEmail(input: SendEventRosterEmailInputDto!): SendEventRosterEmailMutationResponseDto!
   setUserPagePermissions(input: SetUserPagePermissionsInputDto!): SetUserPagePermissionsMutationResponseDto!
   submitPublicIntake(input: SubmitPublicIntakeInputDto!): SubmitPublicIntakeMutationResponseDto!
   unlockUserCredential(input: UnlockUserCredentialInputDto!): UnlockUserCredentialMutationResponseDto!
@@ -1254,6 +1334,7 @@ type Mutation {
   updateCustomers(input: UpdateCustomersInputDto!): UpdateCustomersMutationResponseDto!
   updateEmployees(input: UpdateEmployeesInputDto!): UpdateEmployeesMutationResponseDto!
   updateEventAssignment(input: UpdateEventAssignmentInputDto!): UpdateEventAssignmentMutationResponseDto!
+  updateEventRosterEntry(input: UpdateEventRosterEntryInputDto!): EventRosterEntryMutationResponseDto!
   updateEvents(input: UpdateEventsInputDto!): UpdateEventsMutationResponseDto!
   updateLeads(input: UpdateLeadsInputDto!): UpdateLeadsMutationResponseDto!
   updatePayment(input: UpdatePaymentInputDto!): UpdatePaymentResponseDto!
@@ -1328,6 +1409,7 @@ type Query {
   getContracts(input: GetContractsInputDto): GetContractsListResponseDto!
   getCustomers(input: GetCustomersInputDto): GetCustomersListResponseDto!
   getEmployees(input: GetEmployeesInputDto): GetEmployeesListResponseDto!
+  getEventRoster(input: GetEventRosterInputDto!): GetEventRosterQueryResponseDto!
   getEvents(input: GetEventsInputDto): GetEventsListResponseDto!
   getLeads(input: GetLeadsInputDto): GetLeadsListResponseDto!
   getMyPagePermissions: UserPagePermissionsResponseDto!
@@ -1349,6 +1431,10 @@ type Query {
   me: GetUserResponseDto!
 }
 
+input RemoveEventRosterEntryInputDto {
+  idEventRosterEntries: String!
+}
+
 input RequestPasswordRecoveryInputDto {
   email: String!
 }
@@ -1368,6 +1454,26 @@ input SendContractEmailInputDto {
 
 input SendContractSignatureRequestInputDto {
   idContracts: String!
+}
+
+input SendEventRosterEmailInputDto {
+  extraEmails: [String!]
+  idEvents: String!
+  includeEmployees: Boolean! = true
+}
+
+type SendEventRosterEmailMutationResponseDto {
+  code: String
+  data: SendEventRosterEmailResponseDto!
+  message: String
+  success: Boolean!
+}
+
+type SendEventRosterEmailResponseDto {
+  employeesWithoutEmail: [String!]!
+  failedEmails: [String!]!
+  idEvents: String!
+  sentCount: Int!
 }
 
 input SetUserPagePermissionsInputDto {
@@ -1767,6 +1873,14 @@ type UpdateEventAssignmentResponseDto {
 input UpdateEventExtraExpenseInputDto {
   amount: Float!
   category: EventExtraExpenseCategory!
+}
+
+input UpdateEventRosterEntryInputDto {
+  idBudgetItems: String
+  idEventRosterEntries: String!
+  isReserve: Boolean
+  notes: String
+  status: EventRosterStatus
 }
 
 input UpdateEventsInputDto {
