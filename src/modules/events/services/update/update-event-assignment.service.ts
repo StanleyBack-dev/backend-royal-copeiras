@@ -9,43 +9,10 @@ import { EventAssignmentEntity } from "../../entities/event-assignment.entity";
 import { EmployeesEntity } from "../../../employees/entities/employees.entity";
 import { UpdateEventAssignmentInputDto } from "../../dtos/update/update-event-assignment-input.dto";
 import { UpdateEventAssignmentResponseDto } from "../../dtos/update/update-event-assignment-response.dto";
-import { EmployeeGender } from "../../../employees/enums/employee-gender.enum";
-
-function normalizeText(value: string): string {
-  return value
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .toLowerCase();
-}
-
-function inferRequiredGenderFromServiceDescription(
-  description?: string,
-): EmployeeGender | undefined {
-  const normalized = normalizeText(description || "");
-
-  // Female terms
-  if (
-    normalized.includes("copeira") ||
-    normalized.includes("garconete") ||
-    normalized.includes("porteira") ||
-    normalized.includes("monitora")
-  ) {
-    return EmployeeGender.FEMALE;
-  }
-
-  // Male terms
-  if (
-    normalized.includes("copeiro") ||
-    normalized.includes("garcom") ||
-    normalized.includes("garcon") ||
-    normalized.includes("porteiro") ||
-    normalized.includes("monitor")
-  ) {
-    return EmployeeGender.MALE;
-  }
-
-  return undefined;
-}
+import {
+  assertEmployeeCanStaffItem,
+  assertEventAcceptsPaidAllocation,
+} from "../../validators/staffing/event-staffing.rules";
 
 @Injectable()
 export class UpdateEventAssignmentService {
@@ -75,6 +42,8 @@ export class UpdateEventAssignmentService {
       throw AppException.from(APP_ERRORS.events.assignmentNotFound, undefined);
     }
 
+    assertEventAcceptsPaidAllocation(record.event);
+
     if (!input.idEmployees?.trim()) {
       throw AppException.from(APP_ERRORS.events.employeeRequired, undefined);
     }
@@ -94,24 +63,7 @@ export class UpdateEventAssignmentService {
       where: { idEmployees: input.idEmployees },
     });
 
-    if (!employee) {
-      throw AppException.from(APP_ERRORS.events.employeeNotFound, undefined);
-    }
-
-    if (!employee.isActive) {
-      throw AppException.from(APP_ERRORS.events.employeeInactive, undefined);
-    }
-
-    const requiredGender = inferRequiredGenderFromServiceDescription(
-      record.budgetItem?.description,
-    );
-
-    if (requiredGender && employee.gender !== requiredGender) {
-      throw AppException.from(
-        APP_ERRORS.events.employeeGenderMismatch,
-        undefined,
-      );
-    }
+    assertEmployeeCanStaffItem(employee, record.budgetItem);
 
     await this.assertEmployeeNotAssignedOnSameDay(record, employee.idEmployees);
 

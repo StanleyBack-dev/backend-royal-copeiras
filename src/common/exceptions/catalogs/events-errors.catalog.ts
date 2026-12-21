@@ -59,4 +59,41 @@ export const eventsErrors = {
     status: HttpStatus.FORBIDDEN,
     message: "Você não tem permissão para acessar este evento.",
   },
+  rosterEntryNotFound: {
+    code: "EVENT_ROSTER_ENTRY_NOT_FOUND",
+    status: HttpStatus.NOT_FOUND,
+    message: "Colaborador não encontrado na escala do evento.",
+  },
+  rosterItemNotFound: {
+    code: "EVENT_ROSTER_ITEM_NOT_FOUND",
+    status: HttpStatus.NOT_FOUND,
+    message: "Cargo não encontrado neste evento.",
+  },
+  rosterItemNotStaffed: {
+    code: "EVENT_ROSTER_ITEM_NOT_STAFFED",
+    status: HttpStatus.BAD_REQUEST,
+    message: "Este item do evento não recebe colaboradores.",
+  },
+  rosterLocked: {
+    code: "EVENT_ROSTER_LOCKED",
+    status: HttpStatus.BAD_REQUEST,
+    message:
+      "A escala não pode ser alterada em eventos concluídos ou cancelados.",
+  },
+  rosterEmployeeAlreadyOnDay: {
+    code: "EVENT_ROSTER_EMPLOYEE_ALREADY_ON_DAY",
+    status: HttpStatus.CONFLICT,
+    message:
+      "Este colaborador já está na escala deste dia do evento, em um dos cargos.",
+  },
+  rosterItemOtherDay: {
+    code: "EVENT_ROSTER_ITEM_OTHER_DAY",
+    status: HttpStatus.BAD_REQUEST,
+    message: "Escolha um cargo do mesmo dia do evento.",
+  },
+  assignmentLocked: {
+    code: "EVENT_ASSIGNMENT_LOCKED",
+    status: HttpStatus.BAD_REQUEST,
+    message: "As alocações não podem ser alteradas em eventos cancelados.",
+  },
 } as const;
