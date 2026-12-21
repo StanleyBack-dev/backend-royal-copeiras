@@ -210,6 +210,22 @@ export const RESPONSE_MESSAGES = {
       code: "EVENT_ASSIGNMENT_UPDATED",
       message: "Alocação do evento atualizada com sucesso.",
     },
+    rosterLoaded: {
+      code: "EVENT_ROSTER_LOADED",
+      message: "Escala do evento carregada com sucesso.",
+    },
+    rosterEntryAdded: {
+      code: "EVENT_ROSTER_ENTRY_ADDED",
+      message: "Colaborador adicionado à escala.",
+    },
+    rosterEntryUpdated: {
+      code: "EVENT_ROSTER_ENTRY_UPDATED",
+      message: "Escala atualizada com sucesso.",
+    },
+    rosterEntryRemoved: {
+      code: "EVENT_ROSTER_ENTRY_REMOVED",
+      message: "Colaborador removido da escala.",
+    },
   },
   profiles: {
     updated: {

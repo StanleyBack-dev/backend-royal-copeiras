@@ -29,6 +29,20 @@ export class AuthorizationService {
     await this.assertPermissionsForUserId(userId, [permission]);
   }
 
+  /** Whether the user's group holds the permission, without failing. */
+  async hasPermissionForUserId(
+    userId: string,
+    permission: AuthPermission,
+  ): Promise<boolean> {
+    const user = await this.userRepository.findOne({
+      where: { idUsers: userId },
+    });
+
+    return Boolean(
+      user && (GROUP_PERMISSIONS[user.group] ?? []).includes(permission),
+    );
+  }
+
   async assertPermissionsForUserId(
     userId: string,
     permissions: AuthPermission[],
