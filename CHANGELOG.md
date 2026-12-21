@@ -1,5 +1,25 @@
 # Changelog
 
+## [1.63.0](https://github.com/StanleyBack-dev/backend-royal-copeiras/compare/v1.62.1...v1.63.0) (2026-12-21)
+
+
+### Features
+
+* **events:** add pre-event roster API ([0b62776](https://github.com/StanleyBack-dev/backend-royal-copeiras/commit/0b62776573c760830409845090e858bfbeb82079))
+* **events:** add pre-event roster API ([d1c77b5](https://github.com/StanleyBack-dev/backend-royal-copeiras/commit/d1c77b575b365bc4366619cfd18c1bcd2aaa5b96))
+* **events:** apply the confirmed pre-event list to the paid slots ([545a04c](https://github.com/StanleyBack-dev/backend-royal-copeiras/commit/545a04c56ccc977675066366f9c3f9c1f6803375))
+* **events:** apply the confirmed pre-event list to the paid slots ([639dda6](https://github.com/StanleyBack-dev/backend-royal-copeiras/commit/639dda6f932f87d4a611dfa12500759e9bccd2a1))
+* **events:** e-mail the pre-event list with the event details ([c916fe7](https://github.com/StanleyBack-dev/backend-royal-copeiras/commit/c916fe7cf3e2427884959202f002ae4ebf70dce9))
+* **events:** e-mail the pre-event list with the event details ([44af5c5](https://github.com/StanleyBack-dev/backend-royal-copeiras/commit/44af5c5dfed389ab3d3de1bce5d9a7979ae30411))
+* **events:** expose the gender each allocation slot requires ([7ea2310](https://github.com/StanleyBack-dev/backend-royal-copeiras/commit/7ea2310fd177bce21ec516b91d274c00ecc8ed37))
+* **events:** expose the gender each allocation slot requires ([a599f95](https://github.com/StanleyBack-dev/backend-royal-copeiras/commit/a599f95fb6fe28a847cc15c1b38d306c3d409a30))
+* **events:** pre-event list ([6140798](https://github.com/StanleyBack-dev/backend-royal-copeiras/commit/6140798a81ed5c608f4a8890cb02f6cfab355034))
+
+
+### Bug Fixes
+
+* **events:** reuse staffing rules and lock slots of canceled events ([42da86c](https://github.com/StanleyBack-dev/backend-royal-copeiras/commit/42da86cad89767e0873aa20f0a87372c3e0297e2))
+
 ## [1.62.1](https://github.com/StanleyBack-dev/backend-royal-copeiras/compare/v1.62.0...v1.62.1) (2026-12-08)
 
 
