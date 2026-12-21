@@ -1,5 +1,7 @@
 import { Field, Float, Int, ObjectType } from "@nestjs/graphql";
 import { EventAssignmentEntity } from "../../entities/event-assignment.entity";
+import { EmployeeGender } from "../../../employees/enums/employee-gender.enum";
+import { resolveRequiredGender } from "../../validators/staffing/event-staffing.rules";
 import { formatLocalDateTime } from "../../../../common/responses/format-local-datetime.util";
 
 @ObjectType()
@@ -18,6 +20,7 @@ export class GetEventAssignmentResponseDto {
     dto.budgetItemDescription = entity.budgetItem?.description;
     dto.budgetItemQuantity = entity.budgetItem?.quantity;
     dto.eventDateIndex = entity.budgetItem?.eventDateIndex ?? 0;
+    dto.requiredGender = resolveRequiredGender(entity.budgetItem) ?? null;
     dto.employeeName = entity.employee?.name;
     dto.createdAt =
       formatLocalDateTime(entity.createdAt) || String(entity.createdAt);
@@ -28,6 +31,13 @@ export class GetEventAssignmentResponseDto {
 
   @Field()
   idEventAssignments!: string;
+
+  /**
+   * The employee gender the slot's line asks for, resolved by the same rule
+   * the backend enforces, so the UI never offers someone it would reject.
+   */
+  @Field(() => EmployeeGender, { nullable: true })
+  requiredGender?: EmployeeGender | null;
 
   @Field()
   idBudgetItems!: string;

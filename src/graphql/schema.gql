@@ -861,6 +861,7 @@ type GetEventAssignmentResponseDto {
   idEventAssignments: String!
   isActive: Boolean!
   overtimeHourlyPayment: Float!
+  requiredGender: EmployeeGender
   updatedAt: String!
 }
 
