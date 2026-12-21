@@ -9,6 +9,8 @@ import { GetEventRosterService } from "../../services/get/get-event-roster.servi
 import { UpdateEventRosterEntryService } from "../../services/update/update-event-roster-entry.service";
 import { ApplyEventRosterResolver } from "../../resolvers/update/apply-event-roster.resolver";
 import { ApplyEventRosterService } from "../../services/update/apply-event-roster.service";
+import { SendEventRosterEmailResolver } from "../../resolvers/share/send-event-roster-email.resolver";
+import { SendEventRosterEmailService } from "../../services/share/send-event-roster-email.service";
 
 const user = { idUsers: "user-1" };
 const entry = { idEventRosterEntries: "entry-1" };
@@ -103,6 +105,26 @@ describe("ApplyEventRosterResolver", () => {
     expect(service.execute).toHaveBeenCalledWith("user-1", "event-1");
     expect(response).toMatchObject({
       code: RESPONSE_MESSAGES.events.rosterApplied.code,
+      data: summary,
+    });
+  });
+});
+
+describe("SendEventRosterEmailResolver", () => {
+  it("sends the list for the current user", async () => {
+    const summary = { idEvents: "event-1", sentCount: 1 };
+    const service = {
+      execute: jest.fn().mockResolvedValue(summary),
+    } as unknown as SendEventRosterEmailService;
+    const input = { idEvents: "event-1", includeEmployees: true };
+
+    const response = await new SendEventRosterEmailResolver(
+      service,
+    ).sendEventRosterEmail(user, input);
+
+    expect(service.execute).toHaveBeenCalledWith("user-1", input);
+    expect(response).toMatchObject({
+      code: RESPONSE_MESSAGES.events.rosterEmailSent.code,
       data: summary,
     });
   });

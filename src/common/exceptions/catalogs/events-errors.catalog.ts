@@ -80,6 +80,27 @@ export const eventsErrors = {
     message:
       "A escala não pode ser alterada em eventos concluídos ou cancelados.",
   },
+  rosterShareCanceled: {
+    code: "EVENT_ROSTER_SHARE_CANCELED",
+    status: HttpStatus.BAD_REQUEST,
+    message: "Eventos cancelados não enviam a lista de pré-evento.",
+  },
+  rosterShareEmpty: {
+    code: "EVENT_ROSTER_SHARE_EMPTY",
+    status: HttpStatus.BAD_REQUEST,
+    message: "Aponte ao menos um colaborador antes de enviar a lista.",
+  },
+  rosterShareNoRecipients: {
+    code: "EVENT_ROSTER_SHARE_NO_RECIPIENTS",
+    status: HttpStatus.BAD_REQUEST,
+    message:
+      "Nenhum destinatário com e-mail: cadastre o e-mail dos colaboradores ou informe outros endereços.",
+  },
+  rosterShareSendFailed: {
+    code: "EVENT_ROSTER_SHARE_SEND_FAILED",
+    status: HttpStatus.BAD_GATEWAY,
+    message: "Não foi possível enviar a lista por e-mail. Tente novamente.",
+  },
   rosterEmployeeAlreadyOnDay: {
     code: "EVENT_ROSTER_EMPLOYEE_ALREADY_ON_DAY",
     status: HttpStatus.CONFLICT,

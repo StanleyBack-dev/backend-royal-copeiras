@@ -1324,6 +1324,7 @@ type Mutation {
   sendBudgetEmail(input: SendBudgetEmailInputDto!): SuccessResponseDto!
   sendContractEmail(input: SendContractEmailInputDto!): SuccessResponseDto!
   sendContractSignatureRequest(input: SendContractSignatureRequestInputDto!): SuccessResponseDto!
+  sendEventRosterEmail(input: SendEventRosterEmailInputDto!): SendEventRosterEmailMutationResponseDto!
   setUserPagePermissions(input: SetUserPagePermissionsInputDto!): SetUserPagePermissionsMutationResponseDto!
   submitPublicIntake(input: SubmitPublicIntakeInputDto!): SubmitPublicIntakeMutationResponseDto!
   unlockUserCredential(input: UnlockUserCredentialInputDto!): UnlockUserCredentialMutationResponseDto!
@@ -1453,6 +1454,26 @@ input SendContractEmailInputDto {
 
 input SendContractSignatureRequestInputDto {
   idContracts: String!
+}
+
+input SendEventRosterEmailInputDto {
+  extraEmails: [String!]
+  idEvents: String!
+  includeEmployees: Boolean! = true
+}
+
+type SendEventRosterEmailMutationResponseDto {
+  code: String
+  data: SendEventRosterEmailResponseDto!
+  message: String
+  success: Boolean!
+}
+
+type SendEventRosterEmailResponseDto {
+  employeesWithoutEmail: [String!]!
+  failedEmails: [String!]!
+  idEvents: String!
+  sentCount: Int!
 }
 
 input SetUserPagePermissionsInputDto {

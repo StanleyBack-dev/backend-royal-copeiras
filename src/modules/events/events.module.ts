@@ -25,10 +25,14 @@ import { UpdateEventRosterEntryResolver } from "./resolvers/update/update-event-
 import { RemoveEventRosterEntryResolver } from "./resolvers/delete/remove-event-roster-entry.resolver";
 import { ApplyEventRosterService } from "./services/update/apply-event-roster.service";
 import { ApplyEventRosterResolver } from "./resolvers/update/apply-event-roster.resolver";
+import { SendEventRosterEmailService } from "./services/share/send-event-roster-email.service";
+import { SendEventRosterEmailResolver } from "./resolvers/share/send-event-roster-email.resolver";
+import { MailModule } from "../mails/mail.module";
 
 @Module({
   imports: [
     AuthModule,
+    MailModule,
     TypeOrmModule.forFeature([
       EventEntity,
       EventAssignmentEntity,
@@ -57,6 +61,8 @@ import { ApplyEventRosterResolver } from "./resolvers/update/apply-event-roster.
     RemoveEventRosterEntryResolver,
     ApplyEventRosterService,
     ApplyEventRosterResolver,
+    SendEventRosterEmailService,
+    SendEventRosterEmailResolver,
   ],
   exports: [
     CreateEventFromSignedContractService,
