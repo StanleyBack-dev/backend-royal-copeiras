@@ -7,6 +7,8 @@ import { AddEventRosterEntryService } from "../../services/create/add-event-rost
 import { RemoveEventRosterEntryService } from "../../services/delete/remove-event-roster-entry.service";
 import { GetEventRosterService } from "../../services/get/get-event-roster.service";
 import { UpdateEventRosterEntryService } from "../../services/update/update-event-roster-entry.service";
+import { ApplyEventRosterResolver } from "../../resolvers/update/apply-event-roster.resolver";
+import { ApplyEventRosterService } from "../../services/update/apply-event-roster.service";
 
 const user = { idUsers: "user-1" };
 const entry = { idEventRosterEntries: "entry-1" };
@@ -83,6 +85,25 @@ describe("event roster resolvers", () => {
       success: true,
       message: RESPONSE_MESSAGES.events.rosterEntryRemoved.message,
       code: RESPONSE_MESSAGES.events.rosterEntryRemoved.code,
+    });
+  });
+});
+
+describe("ApplyEventRosterResolver", () => {
+  it("applies the roster for the current user", async () => {
+    const summary = { idEvents: "event-1", filledSlots: 2 };
+    const service = {
+      execute: jest.fn().mockResolvedValue(summary),
+    } as unknown as ApplyEventRosterService;
+
+    const response = await new ApplyEventRosterResolver(
+      service,
+    ).applyEventRoster(user, { idEvents: "event-1" });
+
+    expect(service.execute).toHaveBeenCalledWith("user-1", "event-1");
+    expect(response).toMatchObject({
+      code: RESPONSE_MESSAGES.events.rosterApplied.code,
+      data: summary,
     });
   });
 });
